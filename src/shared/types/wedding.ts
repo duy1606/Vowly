@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const templateIdSchema = z.enum(['minimalist', 'romantic', 'luxury'])
+export const templateIdSchema = z.enum(['minimalist', 'romantic', 'luxury', 'heritage', 'blue'])
 export const planSchema = z.enum(['standard', 'vip'])
 const coupleMember = z.object({
   name: z.string().min(1),

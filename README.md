@@ -18,15 +18,17 @@ npm run preview
 ```
 
 ## Các trang
-- / : landing + danh sách 3 phong cách
+- / : landing + danh sách 5 phong cách
 - /mau-thiep/minimalist?plan=standard : gói Standard
 - /mau-thiep/romantic?plan=vip : gói VIP
 - /mau-thiep/luxury?plan=vip : phong cách Luxury
+- /mau-thiep/heritage?plan=vip : phong cách Hỷ Duyên
+- /mau-thiep/blue?plan=vip : phong cách Something Blue
 - /w/minh-linh : thiệp mẫu thực tế
 - /w/minh-linh/gallery : album
 - /w/minh-linh/wishes : lời chúc VIP
 
-Ba mẫu đang sử dụng chung layout cơ bản và có theme khác nhau; đây là nền tảng để mở rộng thành ba thiết kế độc lập. Đã có chức năng mở phong bì, countdown, thông tin buổi tiệc, album/lightbox, form gửi lời chúc và lời chúc bay. Nhạc nền có thể cấu hình và tiếp tục phát trong cùng thiệp khi chuyển trang. Lời chúc chỉ lưu ở localStorage, không đồng bộ giữa các thiết bị. Không có dữ liệu ngân hàng thật.
+Năm mẫu sử dụng chung các chức năng thiệp, album và lời chúc. Hỷ Duyên và Something Blue có bố cục bìa và phần mở đầu riêng. Font Lora và Noto Sans được đóng gói tại chỗ qua Fontsource, gồm các bộ ký tự tiếng Việt. Đã có chức năng mở phong bì, countdown, thông tin buổi tiệc, album/lightbox, form gửi lời chúc và lời chúc bay. Nhạc nền có thể cấu hình và tiếp tục phát trong cùng thiệp khi chuyển trang. Lời chúc chỉ lưu ở localStorage, không đồng bộ giữa các thiết bị. Không có dữ liệu ngân hàng thật.
 
 ## Kênh liên hệ đặt thiệp
 - Điền VITE_CONTACT_URL bằng URL HTTPS của kênh liên hệ thực tế; để trống nếu chưa có.
@@ -36,7 +38,7 @@ Ba mẫu đang sử dụng chung layout cơ bản và có theme khác nhau; đâ
 ## Thay dữ liệu
 Sửa public/demos/weddings/minh-linh.json, ảnh trong public/demos/images.
 - plan: standard hoặc vip
-- templateId: minimalist, romantic hoặc luxury
+- templateId: minimalist, romantic, luxury, heritage hoặc blue
 - gallery: danh sách ảnh
 - gifts: thêm { "person": "Cô dâu", "qrImage": "../images/bride-qr.png" } khi được phép dùng QR thật
 - music: thêm { "src": "../music/your-audio.mp3", "title": "Nhạc cưới" } và file audio mà bạn có quyền sử dụng.

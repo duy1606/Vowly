@@ -27,6 +27,23 @@ function Brand() {
 }
 
 function TemplateArtwork({ id }: { id: TemplateId }) {
+  if (id === 'heritage') return <div className="flex h-full w-full flex-col overflow-hidden bg-[#922d38] p-[5%] text-center text-[#f5d8ae] shadow-xl">
+    <div className="flex h-full flex-col items-center border border-[#e1b77b]/80 px-[7%] py-[7%]">
+      <span className="text-[.58rem] tracking-[.08em]">LỄ THÀNH HÔN</span>
+      <span className="mt-[4%] h-px w-1/3 bg-[#e1b77b]/70" aria-hidden="true"/>
+      <p className="mt-[7%] font-vowly-serif text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.15]">Minh <i>&amp;</i> Linh</p>
+      <Photo src={gallery} alt="Thiệp Hỷ Duyên với ảnh cưới trong khung vàng" className="mt-[7%] min-h-0 w-full flex-1 border border-[#e1b77b] object-[51%_center] p-0.5"/>
+      <span className="mt-[6%] text-[.58rem] tracking-[.1em]">20 · 05 · 2028</span>
+    </div>
+  </div>
+  if (id === 'blue') return <div className="flex h-full w-full flex-col overflow-hidden bg-[#f4f7fa] p-[6%] text-[#415f81] shadow-xl">
+    <div className="flex items-center justify-between border-b border-[#a8bed1] pb-[5%] text-[.52rem] tracking-[.08em]"><span>OUR WEDDING</span><span>20.05.28</span></div>
+    <Photo src={gallery} alt="Mẫu Something Blue theo phong cách tạp chí" className="mt-[5%] h-[47%] w-full object-[43%_center]"/>
+    <div className="mt-auto border-l border-[#a8bed1] pl-[6%]">
+      <p className="font-vowly-serif text-[clamp(1.7rem,3.4vw,2.65rem)] leading-[1.08]">Minh<br/><i>&amp; Linh</i></p>
+      <span className="mt-2 block text-[.52rem] uppercase tracking-[.08em]">Trân trọng kính mời</span>
+    </div>
+  </div>
   if (id === 'luxury') return <div className="flex h-full w-full flex-col justify-between border border-[#b89b60]/70 bg-[#25231f] p-[7%] text-center text-[#e8d1a1] shadow-xl">
     <span className="text-[.52rem] tracking-[.23em]">THE WEDDING OF</span>
     <Photo src={cover} alt="Mẫu Golden Hour với ảnh cưới trong vườn" className="mx-auto mt-[7%] h-[53%] w-full border border-[#b89b60]/50 object-[68%_center] p-[3px]"/>
@@ -37,11 +54,11 @@ function TemplateArtwork({ id }: { id: TemplateId }) {
     <span className="relative z-[1] text-[.55rem] uppercase tracking-[.23em]">Our Wedding</span>
     <p className="relative z-[1] mt-[4%] font-vowly-serif text-[clamp(1.5rem,3vw,2.2rem)] leading-none">Minh <i>&amp;</i> Linh</p>
     <Photo src={gallery} alt="Mẫu Rose Garden với ảnh cặp đôi" className="mt-[7%] min-h-0 w-full flex-1 rounded-t-[48%] object-[52%_center]"/>
-    <span className="mt-[5%] text-[.57rem] tracking-[.16em]">20 THÁNG 05, 2028</span>
+    <span className="mt-[5%] text-[.57rem] tracking-[.08em]">20 THÁNG 05, 2028</span>
   </div>
   return <div className="flex h-full w-full flex-col items-center bg-[#fffdf7] p-[7%] text-center text-[#4d5744] shadow-xl">
     <Photo src={cover} alt="Mẫu The Minimal với ảnh cưới thanh lịch" className="h-[61%] w-full rounded-t-[48%] object-[69%_center]"/>
-    <span className="mt-[7%] text-[.52rem] tracking-[.2em]">TRÂN TRỌNG KÍNH MỜI</span>
+    <span className="mt-[7%] text-[.52rem] tracking-[.075em]">TRÂN TRỌNG KÍNH MỜI</span>
     <p className="mt-[3%] font-vowly-serif text-[clamp(1.5rem,3vw,2.2rem)] leading-none">Minh <i>&amp;</i> Linh</p>
     <span className="mt-auto text-[.57rem] tracking-[.19em]">20 · 05 · 2028</span>
   </div>
@@ -67,8 +84,8 @@ export default function CatalogPage() {
       <main className="mx-auto max-w-[1280px] px-[clamp(1rem,4vw,3.5rem)]">
         <section className="grid grid-cols-[1fr_1.05fr] items-center gap-[clamp(2rem,5vw,5.5rem)] py-[clamp(2.8rem,6vw,6rem)] max-[800px]:grid-cols-1 max-[800px]:gap-9">
           <div className="max-w-[590px]">
-            <div className="mb-6 flex items-center gap-3 text-[.72rem] font-semibold uppercase tracking-[.18em] text-vowly-accent"><span className="h-px w-8 bg-vowly-accent"/>Thiệp cưới trực tuyến</div>
-            <h1 className="text-[clamp(3rem,5.2vw,5.2rem)] leading-[1.06] tracking-[-.045em]">Ngày trọng đại,<br/>một lời mời <em className="font-normal text-vowly-accent">thật đẹp.</em></h1>
+            <div className="mb-6 flex items-center gap-3 text-[.72rem] font-semibold uppercase tracking-[.075em] text-vowly-accent"><span className="h-px w-8 bg-vowly-accent"/>Thiệp cưới trực tuyến</div>
+            <h1 className="text-[clamp(2.5rem,5.1vw,5rem)] leading-[1.17]">Ngày trọng đại,<br/>một lời mời <em className="font-normal text-vowly-accent">thật đẹp.</em></h1>
             <p className="mt-6 max-w-[440px] text-[clamp(1rem,1.5vw,1.12rem)] leading-[1.85] text-vowly-muted">Kể câu chuyện tình yêu theo cách của riêng bạn. Gửi lời mời đầy yêu thương đến gia đình và bạn bè, chỉ với một đường dẫn.</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <a className="button primary !px-6 !py-4" href="#templates" onClick={event => scrollToSection(event, 'templates')}>Khám phá mẫu thiệp <ArrowUpRight size={19}/></a>
@@ -95,7 +112,7 @@ export default function CatalogPage() {
               {(['standard','vip'] as const).map(item => <button type="button" aria-pressed={plan === item} key={item} className={'min-w-[94px] rounded-full px-4 py-2.5 text-sm font-medium transition ' + (plan === item ? 'bg-vowly-accent text-vowly-on-accent' : 'text-vowly-muted hover:text-vowly-text')} onClick={() => setPlan(item)}>{item === 'standard' ? 'Standard' : 'VIP'}</button>)}
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-[clamp(1rem,3vw,2rem)] max-[760px]:grid-cols-2 max-[430px]:grid-cols-1">
+          <div className="grid grid-cols-3 gap-x-[clamp(1rem,3vw,2rem)] gap-y-10 max-[760px]:grid-cols-2 max-[430px]:grid-cols-1">
             {catalog.map(item => (
               <article key={item.id} className="group">
                 <Link className="relative flex aspect-[4/4.8] items-center justify-center overflow-hidden p-[12%]" to={previewUrl(item.id, plan)} style={{ background: item.color }} aria-label={'Xem mẫu ' + item.title}>

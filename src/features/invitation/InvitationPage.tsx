@@ -1,34 +1,20 @@
 import { Heart, MapPin, CalendarDays, Images, ArrowRight, Gift } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
 import { Countdown } from '@/shared/components/Countdown'
 import { Photo } from '@/shared/components/Photo'
-import { formatDate, formatEvent } from '@/shared/utils/date'
+import { formatEvent } from '@/shared/utils/date'
 import type { Wedding } from '@/shared/types/wedding'
+import WeddingHero from './WeddingHero'
 
 const weddingSection = 'mt-6 border-t border-vowly-line py-[2.7rem]'
 const eventText = 'flex items-center justify-center gap-[.35rem] leading-[1.55] text-vowly-muted'
 const twoColumns = 'grid grid-cols-2 gap-[1.3rem]'
 
 export default function InvitationPage({ wedding, galleryUrl, wishesUrl }: { wedding: Wedding; galleryUrl: string; wishesUrl: string }) {
-  const reduced = useReducedMotion()
   const vip = wedding.plan === 'vip'
-  const heroTheme = wedding.templateId === 'romantic'
-    ? 'm-[.8rem] rounded-[10rem_10rem_.45rem_.45rem]'
-    : wedding.templateId === 'luxury' ? 'm-4 border border-[#b39660] p-2' : ''
 
   return <main>
-    <section className={'relative grid h-[min(760px,83dvh)] min-h-[440px] items-end justify-items-center overflow-hidden text-white max-[680px]:h-[72dvh] max-[680px]:min-h-[390px] ' + heroTheme}>
-      <Photo src={wedding.cover} alt="Ảnh cưới cô dâu chú rể" className="absolute inset-0 size-full object-[center_40%] max-[680px]:object-[74%_center]" eager/>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#0000_18%,#1e20123b_50%,#10130fc7_100%)]"/>
-      <motion.div className="relative z-[1] grid justify-items-center gap-[.7rem] px-4 pt-[2.2rem] pb-[3.6rem] text-center" initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}>
-        <span className="eyebrow">LỄ THÀNH HÔN</span>
-        <h1 className="text-[clamp(3.4rem,10vw,7rem)] leading-[.95] tracking-[-.06em]">{wedding.groom.name}<i className="mx-[.18em] text-[.65em] font-normal">&amp;</i>{wedding.bride.name}</h1>
-        <p className="text-[1.15rem] tracking-[.2em]">{formatDate(wedding.weddingDate)}</p>
-        <span className="my-[.2rem] h-px w-[68px] bg-white/50"/>
-        <span>Trân trọng kính mời</span>
-      </motion.div>
-    </section>
+    <WeddingHero wedding={wedding}/>
     <div className="wedding-content">
       <section className="section-heading"><Heart size={24}/><h2>Chúng mình cưới rồi!</h2><p>{wedding.quote}</p><Countdown date={wedding.weddingDate}/></section>
       <section className={twoColumns + ' max-[680px]:gap-[.3rem]'}>
