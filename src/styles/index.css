@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Theme values stay runtime-switchable for each wedding template. */
+:root {
+  --paper: #fbf9f4;
+  --accent: #516247;
+  --on-accent: #ffffff;
+  --text: #292b25;
+  --muted: #726d64;
+  --line: #e2dbcd;
+  --serif: Georgia, "Times New Roman", serif;
+}
+.theme-romantic {
+  --paper: #fdf4f5;
+  --accent: #a46173;
+  --on-accent: #ffffff;
+  --text: #55343d;
+  --muted: #886972;
+  --line: #e9cfd4;
+}
+.theme-luxury {
+  --paper: #201e1b;
+  --accent: #b39660;
+  --on-accent: #201e1b;
+  --text: #f4e6cc;
+  --muted: #d1c0a2;
+  --line: #564a39;
+}
+
+@theme inline {
+  --color-vowly-paper: var(--paper);
+  --color-vowly-accent: var(--accent);
+  --color-vowly-on-accent: var(--on-accent);
+  --color-vowly-text: var(--text);
+  --color-vowly-muted: var(--muted);
+  --color-vowly-line: var(--line);
+  --font-vowly-serif: var(--serif);
+  --font-sans: "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  :root {
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  html { @apply scroll-smooth; }
+  body { @apply m-0 min-w-[320px] bg-vowly-paper font-sans text-vowly-text; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :where(button, a, input, textarea):focus-visible { @apply outline-2 outline-offset-4 outline-current; }
+  img { @apply block max-w-full object-cover; }
+  h1, h2, h3 { @apply font-vowly-serif font-normal; }
+  h2 { @apply text-[clamp(2rem,5vw,2.9rem)] leading-[1.2]; }
+  h3 { @apply text-2xl; }
+}
+
+/* Small, reusable UI primitives. Page-specific layout uses utilities in JSX. */
+@layer components {
+  .button {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-vowly-line px-[1.3rem] py-[.85rem] text-sm font-semibold transition duration-200 motion-safe:hover:-translate-y-0.5;
+  }
+  .primary { @apply border-vowly-accent bg-vowly-accent text-vowly-on-accent; }
+  .outline-button { @apply border-vowly-accent text-vowly-text; }
+  .eyebrow { @apply text-[.71rem] font-semibold tracking-[.19em]; }
+  .wedding-content { @apply mx-auto w-full max-w-[920px] px-[1.2rem] pt-12 pb-8 max-[680px]:px-4 max-[680px]:pt-8; }
+  .section-heading { @apply grid justify-items-center gap-[.7rem] py-[.7rem] pb-6 text-center; }
+  .section-heading > svg { @apply text-vowly-accent; }
+  .section-heading > h1 { @apply text-[clamp(2.6rem,6vw,4rem)] leading-tight; }
+  .section-heading > p { @apply max-w-[590px] leading-[1.7] text-vowly-muted; }
+  .status-page { @apply grid min-h-[65vh] content-center justify-items-center gap-4 p-8 text-center; }
+  .status-page h1 { @apply text-[2.2rem]; }
+}
+
+/* Only bespoke animation keyframes and their reduced-motion alternatives. */
+@keyframes float-wish {
+  0% { transform: translateY(0); opacity: 0; }
+  12%, 85% { opacity: 1; }
+  100% { transform: translateY(-82dvh); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .floating-wish { display: none; }
+}

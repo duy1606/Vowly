@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "slug": "minh-linh",
+  "status": "published",
+  "templateId": "minimalist",
+  "plan": "vip",
+  "groom": {
+    "name": "Minh",
+    "fullName": "Nguyễn Hoàng Minh",
+    "parents": [
+      "Ông Nguyễn Văn An",
+      "Bà Trần Thị Hương"
+    ],
+    "bio": "Thích nấu ăn, những chuyến đi và một người đặc biệt."
+  },
+  "bride": {
+    "name": "Linh",
+    "fullName": "Trần Ngọc Linh",
+    "parents": [
+      "Ông Trần Văn Phúc",
+      "Bà Lê Thị Mai"
+    ],
+    "bio": "Yêu những điều nhỏ bé và những khoảnh khắc bình yên."
+  },
+  "cover": "../images/cover.webp",
+  "weddingDate": "2028-05-20T11:00:00+07:00",
+  "quote": "Hạnh phúc là tìm được một người để cùng nhau đi qua những ngày bình thường và biến chúng thành kỷ niệm.",
+  "events": [
+    {
+      "name": "Lễ thành hôn",
+      "date": "2028-05-20T09:00:00+07:00",
+      "venue": "Tư gia nhà trai (minh họa)",
+      "address": "TP. Hồ Chí Minh, Việt Nam",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
+    },
+    {
+      "name": "Tiệc cưới",
+      "date": "2028-05-20T11:00:00+07:00",
+      "venue": "Sảnh tiệc cưới (minh họa)",
+      "address": "TP. Hồ Chí Minh, Việt Nam",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "../images/cover.webp",
+      "alt": "Minh và Linh trong vườn hoa"
+    },
+    {
+      "src": "../images/gallery-01.webp",
+      "alt": "Khoảnh khắc hạnh phúc"
+    }
+  ],
+  "story": [
+    {
+      "year": "2022",
+      "title": "Lần đầu gặp nhau",
+      "description": "Một ngày tình cờ đã mở đầu cho một câu chuyện thật đẹp."
+    },
+    {
+      "year": "2024",
+      "title": "Cùng nhau trưởng thành",
+      "description": "Những chuyến đi, những bữa cơm và hàng ngàn kỷ niệm."
+    },
+    {
+      "year": "2028",
+      "title": "Về chung một nhà",
+      "description": "Bắt đầu chương mới của cuộc đời, bên nhau."
+    }
+  ],
+  "gifts": [],
+  "music": {
+    "src": "../music/vowly-demo.mp3",
+    "title": "Vowly – An Original Wedding Theme"
+  }
+}

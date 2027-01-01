@@ -1,0 +1,12 @@
+/* Only custom album effects; layout and styling are Tailwind utilities in JSX. */
+@keyframes album-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.065); }
+}
+
+@keyframes album-petal-fall {
+  0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.62; }
+  85% { opacity: 0.45; }
+  100% { transform: translate3d(5rem, 100dvh, 0) rotate(460deg); opacity: 0; }
+}
