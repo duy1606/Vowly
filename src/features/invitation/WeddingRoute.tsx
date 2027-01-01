@@ -23,7 +23,7 @@ export default function WeddingRoute({ demo = false }: { demo?: boolean }) {
   const section = segment as WeddingSection
   if (section === 'wishes' && wedding.plan !== 'vip') return <StatusPage title="Trang lời chúc dành cho gói VIP"/>
   const Template = templateRegistry[wedding.templateId]
-  const baseUrl = demo ? '/demo/' + wedding.templateId : '/w/' + wedding.slug
+  const baseUrl = demo ? '/mau-thiep/' + wedding.templateId : '/w/' + wedding.slug
   const search = demo ? '?plan=' + plan : ''
   const key = demo ? 'demo:' + wedding.templateId + ':' + wedding.plan : wedding.slug
   return <WeddingLayout key={key} wedding={wedding} baseUrl={baseUrl} search={search} demo={demo}>

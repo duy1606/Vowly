@@ -1,4 +1,4 @@
-import { Heart, MapPin, CalendarDays, Images, ArrowRight, Gift, QrCode } from 'lucide-react'
+import { Heart, MapPin, CalendarDays, Images, ArrowRight, Gift } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { Countdown } from '@/shared/components/Countdown'
@@ -22,7 +22,7 @@ export default function InvitationPage({ wedding, galleryUrl, wishesUrl }: { wed
       <Photo src={wedding.cover} alt="Ảnh cưới cô dâu chú rể" className="absolute inset-0 size-full object-[center_40%] max-[680px]:object-[74%_center]" eager/>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#0000_18%,#1e20123b_50%,#10130fc7_100%)]"/>
       <motion.div className="relative z-[1] grid justify-items-center gap-[.7rem] px-4 pt-[2.2rem] pb-[3.6rem] text-center" initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}>
-        <span className="eyebrow">SAVE THE DATE</span>
+        <span className="eyebrow">LỄ THÀNH HÔN</span>
         <h1 className="text-[clamp(3.4rem,10vw,7rem)] leading-[.95] tracking-[-.06em]">{wedding.groom.name}<i className="mx-[.18em] text-[.65em] font-normal">&amp;</i>{wedding.bride.name}</h1>
         <p className="text-[1.15rem] tracking-[.2em]">{formatDate(wedding.weddingDate)}</p>
         <span className="my-[.2rem] h-px w-[68px] bg-white/50"/>
@@ -46,7 +46,7 @@ export default function InvitationPage({ wedding, galleryUrl, wishesUrl }: { wed
           {wedding.events.map((event,i) => <article className="grid justify-items-center gap-[.7rem] rounded-lg border border-vowly-line p-6 text-center" key={i}>
             <span className="eyebrow text-vowly-accent">{event.name}</span><h3>{event.venue}</h3>
             <p className={eventText}>{formatEvent(event.date)}</p><p className={eventText}><MapPin className="shrink-0" size={15}/>{event.address}</p>
-            {event.mapUrl && /^https?:/.test(event.mapUrl) && <a className="button outline-button" href={event.mapUrl} target="_blank" rel="noreferrer">Chỉ đường <ArrowRight size={16}/></a>}
+            {event.mapUrl && /^https?:/.test(event.mapUrl) && <a className="button outline-button" href={event.mapUrl} target="_blank" rel="noreferrer">Xem bản đồ <ArrowRight size={16}/></a>}
           </article>)}
         </div>
       </section>
@@ -61,14 +61,14 @@ export default function InvitationPage({ wedding, galleryUrl, wishesUrl }: { wed
         </div>
         <div className="mt-6 flex justify-center"><Link className="button outline-button" to={galleryUrl}>Xem album <ArrowRight size={16}/></Link></div>
       </section>
-      <section className={weddingSection}>
+      {wedding.gifts.length > 0 && <section className={weddingSection}>
         <header className="section-heading"><Gift size={22}/><h2>Hộp mừng cưới</h2></header>
-        {wedding.gifts.length > 0 ? <div className={twoColumns}>
+        <div className={twoColumns + ' max-[480px]:grid-cols-1'}>
           {wedding.gifts.map(gift => <article className="grid justify-items-center gap-4 border border-vowly-line p-4 text-center" key={gift.person}><Photo className="aspect-square w-full max-w-[180px] object-contain" src={gift.qrImage} alt={'QR mừng cưới ' + gift.person}/><p>{gift.person}</p></article>)}
-        </div> : <div className="grid justify-items-center gap-[.7rem] rounded-lg border border-dashed border-vowly-line p-6 text-center text-vowly-muted"><QrCode size={30}/><p>Thông tin mừng cưới chưa được cung cấp.</p></div>}
-      </section>
+        </div>
+      </section>}
       {vip && <section className="grid justify-items-center gap-[.9rem] border border-vowly-line px-[1.2rem] py-8 text-center"><Heart size={26}/><h2>Gửi lời chúc yêu thương</h2><p className="leading-[1.65] text-vowly-muted">Để lại đôi lời và nhìn những lời chúc bay lên trong không gian kỷ niệm.</p><Link to={wishesUrl} className="button primary">Gửi lời chúc <ArrowRight size={16}/></Link></section>}
-      <footer className="grid justify-items-center gap-[.9rem] px-4 pt-12 pb-4 text-center"><h2>Cảm ơn bạn!</h2><p className="leading-[1.65] text-vowly-muted">Sự hiện diện của bạn là món quà ý nghĩa nhất.</p><Link className="mt-[1.7rem] text-[.85rem] text-vowly-accent" to="/">Made with love · Vowly ♡</Link></footer>
+      <footer className="grid justify-items-center gap-[.9rem] px-4 pt-12 pb-4 text-center"><h2>Cảm ơn bạn!</h2><p className="leading-[1.65] text-vowly-muted">Sự hiện diện của bạn là món quà ý nghĩa nhất.</p><Link className="mt-[1.7rem] text-[.85rem] text-vowly-accent" to="/">Vowly ♡</Link></footer>
     </div>
   </main>
 }

@@ -34,7 +34,7 @@ export default function GuestbookPage({ wedding, storageKey }: { wedding: Weddin
       <label className={labelClass}>Tên của bạn<input className={fieldClass} required value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder="Nhập tên"/></label>
       <label className={labelClass}>Lời chúc<textarea className={fieldClass} required value={message} onChange={e => setMessage(e.target.value)} maxLength={240} rows={4} placeholder="Chúc hai bạn..."/></label>
       <button className="button primary justify-self-start" type="submit"><Send size={16}/> Gửi lời chúc</button>
-      <p role="status" className="text-[.8rem] leading-[1.6] text-vowly-muted">{notice || 'Bản demo: lời chúc được lưu cục bộ, không đồng bộ giữa các thiết bị.'}</p>
+      <p role="status" className="text-[.8rem] leading-[1.6] text-vowly-muted">{notice || 'Lời chúc được lưu trên thiết bị này, không đồng bộ giữa các thiết bị.'}</p>
     </form>
     <section className="mx-auto grid max-w-[620px] gap-[.8rem]"><h2 className="mb-[.4rem] text-[1.7rem]">Sổ lưu niệm ({wishes.length})</h2>{wishes.map(wish => <article className="flex gap-[.7rem] rounded-lg border border-vowly-line p-4 wrap-anywhere" key={wish.id}><Heart className="mt-[.3rem] shrink-0 text-vowly-accent" size={16}/><div className="min-w-0"><strong>{wish.name}</strong><p className="mt-[.35rem] leading-normal text-vowly-muted">{wish.message}</p></div></article>)}</section>
   </main>

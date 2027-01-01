@@ -13,7 +13,7 @@ export function readWishes(key: string): Wish[] {
     if (Array.isArray(raw)) return raw.filter((item): item is Wish =>
       item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.message === 'string' && typeof item.createdAt === 'string')
   } catch { /* Private/incognito mode or invalid storage. */ }
-  return sampleWishes
+  return key.startsWith('demo:') ? sampleWishes : []
 }
 export function saveWish(key: string, wish: Wish): Wish[] {
   const wishes = [wish, ...readWishes(key)].slice(0, 100)

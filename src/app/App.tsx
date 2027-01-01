@@ -10,11 +10,12 @@ function ScrollToTop() {
   return null
 }
 export default function App() {
-  // GitHub Pages serves static files only; hash URLs keep demo deep links refreshable.
+  // GitHub Pages serves static files only; hash URLs keep invitation deep links refreshable.
   // Local development and Cloudflare hosting retain normal path-based URLs.
   const Router = import.meta.env.MODE === 'pages' ? HashRouter : BrowserRouter
   return <Router><ScrollToTop/><Routes>
     <Route path="/" element={<CatalogPage/>}/>
+    <Route path="/mau-thiep/:templateId/*" element={<WeddingRoute demo/>}/>
     <Route path="/demo/:templateId/*" element={<WeddingRoute demo/>}/>
     <Route path="/w/:slug/*" element={<WeddingRoute/>}/>
     <Route path="*" element={<StatusPage title="Trang không tồn tại"/>}/>

@@ -29,14 +29,14 @@
     {
       "name": "Lễ thành hôn",
       "date": "2028-05-20T09:00:00+07:00",
-      "venue": "Tư gia nhà trai (minh họa)",
+      "venue": "Tư gia nhà trai",
       "address": "TP. Hồ Chí Minh, Việt Nam",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
     },
     {
       "name": "Tiệc cưới",
       "date": "2028-05-20T11:00:00+07:00",
-      "venue": "Sảnh tiệc cưới (minh họa)",
+      "venue": "Sảnh tiệc cưới",
       "address": "TP. Hồ Chí Minh, Việt Nam",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
     }
@@ -71,6 +71,6 @@
   "gifts": [],
   "music": {
     "src": "../music/vowly-demo.mp3",
-    "title": "Vowly – An Original Wedding Theme"
+    "title": "Vowly – Giai điệu ngày cưới"
   }
 }
