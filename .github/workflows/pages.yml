@@ -39,6 +39,10 @@ jobs:
         env:
           VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
         run: npm run build -- --mode pages --base "${{ steps.pages.outputs.base_path }}/"
+      - name: Generate landing share metadata
+        env:
+          VOWLY_PUBLIC_SITE_URL: https://duy1606.github.io/Vowly/
+        run: node scripts/generate-share-pages.mjs --landing-only
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

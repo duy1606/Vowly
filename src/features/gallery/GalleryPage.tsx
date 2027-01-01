@@ -7,6 +7,7 @@ import {
   AnimatePresence, motion, useReducedMotion, useScroll, useTransform,
 } from 'motion/react'
 import { Photo } from '@/shared/components/Photo'
+import { PLAN_FEATURES } from '@/shared/utils/plans'
 import type { Wedding } from '@/shared/types/wedding'
 import './GalleryPage.css'
 
@@ -33,7 +34,7 @@ function ParallaxPhoto({ image }: { image: GalleryImage }) {
   return (
     <div className="absolute inset-0" ref={frame}>
       <motion.div className="absolute -inset-y-[6%] inset-x-0" style={{ y }}>
-        <Photo src={image.src} alt={image.alt} className={TILE_PHOTO}/>
+        <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>
       </motion.div>
     </div>
   )
@@ -49,10 +50,10 @@ function AlbumTile({
   onSelect: () => void
 }) {
   const reduced = useReducedMotion()
-  const ratio = RATIOS[index % RATIOS.length]
-  const romantic = vip && templateId === 'romantic'
+  const ratio = templateId === 'minimalist' ? 'aspect-[4/5]' : templateId === 'luxury' ? 'aspect-[4/5]' : templateId === 'blue' ? (index % 2 === 0 ? 'aspect-[4/3]' : 'aspect-[3/4]') : RATIOS[index % RATIOS.length]
+  const romantic = templateId === 'romantic'
   const tileStyle = romantic ? 'rounded-sm border border-[#e9d3d5] bg-[#fff9f6] p-[.35rem] shadow-[0_2px_9px_#824c5c12]' : 'bg-transparent p-0'
-  const frameStyle = romantic ? 'rounded-[.12rem] ' + (index % 3 === 0 ? '-rotate-[.4deg]' : index % 3 === 1 ? 'rotate-[.4deg]' : '') : templateId === 'luxury' ? 'rounded-none border border-vowly-line' : 'rounded-lg'
+  const frameStyle = romantic ? 'rounded-[.12rem] ' + (index % 3 === 0 ? '-rotate-[.4deg]' : index % 3 === 1 ? 'rotate-[.4deg]' : '') : templateId === 'luxury' || templateId === 'heritage' ? 'rounded-none border border-vowly-line' : templateId === 'blue' || templateId === 'minimalist' ? 'rounded-none' : 'rounded-lg'
   return (
     <motion.button
       type="button"
@@ -65,9 +66,9 @@ function AlbumTile({
       onClick={onSelect}
     >
       <div className={'relative isolate w-full overflow-hidden bg-vowly-accent/10 ' + ratio + ' ' + frameStyle}>
-        {vip && !reduced
+        {vip && !reduced && index < 6
           ? <ParallaxPhoto image={image}/>
-          : <Photo src={image.src} alt={image.alt} className={TILE_PHOTO}/>}
+          : <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>}
         <span className="absolute right-[.65rem] bottom-[.65rem] grid size-[34px] translate-y-1.5 place-items-center rounded-full bg-[#1814149c] text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true"><Maximize2 size={17}/></span>
       </div>
     </motion.button>
@@ -89,13 +90,14 @@ function Petals() {
 }
 
 function GalleryViewer({
-  images, startIndex, mode, vip, couple, onClose,
+  images, startIndex, mode, vip, couple, templateId, onClose,
 }: {
   images: GalleryImage[]
   startIndex: number
   mode: ViewerMode
   vip: boolean
   couple: string
+  templateId: Wedding['templateId']
   onClose: () => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -104,7 +106,7 @@ function GalleryViewer({
   const film = mode === 'film' && vip
   const [active, setActive] = useState(startIndex)
   const [playing, setPlaying] = useState(film && images.length > 1)
-  const [petals, setPetals] = useState(film && !reduced)
+  const [petals, setPetals] = useState(film && !reduced && templateId === 'romantic')
   const count = images.length
   const image = images[active]
 
@@ -176,9 +178,9 @@ function GalleryViewer({
         >
           <ArrowLeft size={19}/><span>Album</span>
         </button>
-        <div className="text-center font-vowly-serif text-[clamp(1.05rem,3.7vw,1.55rem)]">
+        <div className="min-w-0 flex-1 truncate text-center font-vowly-serif text-[clamp(1.05rem,3.7vw,1.55rem)]">
           <span>{couple}</span>
-          {film && <small className="mt-[.3rem] block font-sans text-[.7rem] text-[#c8bfb3]">Our wedding memories</small>}
+          {film && <small className="mt-[.3rem] block font-sans text-[.7rem] text-[#c8bfb3]">Khoảnh khắc ngày cưới</small>}
         </div>
         <button className={VIEWER_BUTTON} type="button" onClick={onClose} aria-label="Đóng trình xem">
           <X size={21}/>
@@ -234,7 +236,7 @@ function GalleryViewer({
         {count > 1 && <div className="flex w-full max-w-[760px] justify-center-safe gap-[.45rem] overflow-x-auto p-1 [scrollbar-width:thin]" aria-label="Chọn ảnh">
           {images.map((item, index) => (
             <button className="size-[54px] shrink-0 rounded-[.3rem] border border-transparent bg-transparent p-0.5 opacity-70 aria-[current=true]:border-white aria-[current=true]:opacity-100 max-[680px]:size-[46px]" key={index} type="button" aria-label={'Chọn ảnh ' + (index + 1)} aria-current={active === index ? 'true' : undefined} onClick={() => setActive(index)}>
-              <Photo src={item.src} alt={item.alt} className="size-full rounded-[.2rem] object-cover p-0 [&.photo-fallback>span]:hidden"/>
+              <Photo src={item.thumbnail || item.src} alt={item.alt} className="size-full rounded-[.2rem] object-cover p-0 [&.photo-fallback>span]:hidden"/>
             </button>
           ))}
         </div>}
@@ -244,8 +246,8 @@ function GalleryViewer({
 }
 
 export default function GalleryPage({ wedding }: { wedding: Wedding }) {
-  const vip = wedding.plan === 'vip'
-  const images = wedding.gallery.slice(0, vip ? 50 : 20)
+  const vip = PLAN_FEATURES[wedding.plan].slideshow
+  const images = wedding.gallery.slice(0, PLAN_FEATURES[wedding.plan].maxPhotos)
   const [viewer, setViewer] = useState<{ index: number; mode: ViewerMode } | null>(null)
   const reduced = useReducedMotion()
   return (
@@ -263,7 +265,7 @@ export default function GalleryPage({ wedding }: { wedding: Wedding }) {
         </button>}
       </motion.header>
       {images.length > 0
-        ? <div className="columns-2 gap-[clamp(.55rem,1.8vw,1.1rem)] min-[681px]:columns-3">
+        ? <div className={'columns-2 gap-[clamp(.55rem,1.8vw,1.1rem)] ' + (wedding.templateId === 'blue' || wedding.templateId === 'minimalist' ? 'min-[681px]:columns-2' : 'min-[681px]:columns-3')}>
             {images.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} templateId={wedding.templateId} onSelect={() => setViewer({ index, mode: 'lightbox' })}/>)}
           </div>
         : <p className="text-center text-vowly-muted">Chưa có ảnh.</p>}
@@ -273,6 +275,7 @@ export default function GalleryPage({ wedding }: { wedding: Wedding }) {
         mode={viewer.mode}
         vip={vip}
         couple={wedding.groom.name + ' & ' + wedding.bride.name}
+        templateId={wedding.templateId}
         onClose={() => setViewer(null)}
       />}
     </main>

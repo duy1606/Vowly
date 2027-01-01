@@ -1,41 +1,75 @@
-import { useState, type FormEvent } from 'react'
-import { Heart, Pause, Play, Send } from 'lucide-react'
-import { readWishes, saveWish } from '@/shared/services/wishes.service'
-import type { Wedding } from '@/shared/types/wedding'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Pause, Play } from 'lucide-react'
+import { getInteractionMode, listWishes, sendWish, type InteractionContext } from '@/shared/services/wishes.service'
+import type { Wedding, Wish } from '@/shared/types/wedding'
+import { Field, InteractionNotice, fieldClass } from '@/shared/components/InteractionFields'
+import { Photo } from '@/shared/components/Photo'
+import { PLAN_FEATURES } from '@/shared/utils/plans'
 
-const fieldClass = 'w-full resize-y rounded-[.45rem] border border-vowly-line bg-vowly-paper p-[.9rem] text-vowly-text'
-const labelClass = 'grid gap-[.45rem] text-[.9rem] font-semibold'
-
-export default function GuestbookPage({ wedding, storageKey }: { wedding: Wedding; storageKey: string }) {
-  const [wishes, setWishes] = useState(() => readWishes(storageKey))
-  const [name, setName] = useState('')
+export default function GuestbookPage({ wedding, context, guest }: { wedding: Wedding; context: InteractionContext; guest: string }) {
+  const mode = getInteractionMode(context)
+  const unavailable = mode === 'unavailable' || !wedding.wishesEnabled
+  const [wishes, setWishes] = useState<Wish[]>([])
+  const [name, setName] = useState(guest)
   const [message, setMessage] = useState('')
   const [playing, setPlaying] = useState(true)
   const [notice, setNotice] = useState('')
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [sending, setSending] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const requestId = useRef<{ payload: string; key: string } | null>(null)
+  const { slug, previewKey } = context
+  const floating = PLAN_FEATURES[wedding.plan].floatingWishes
+  useEffect(() => {
+    if (unavailable) return
+    const controller = new AbortController()
+    listWishes({ slug, previewKey }, controller.signal).then(items => {
+      if (!controller.signal.aborted) {
+        setWishes(current => [...items, ...current.filter(wish => !items.some(item => item.id === wish.id))].slice(0, 50))
+        setLoadError('')
+      }
+    }).catch(() => { if (!controller.signal.aborted) setLoadError('Chưa thể tải lời chúc. Vui lòng thử lại.') })
+    return () => controller.abort()
+  }, [slug, previewKey, unavailable, retry])
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!name.trim() || !message.trim()) return
+    if (unavailable || sending || !name.trim() || !message.trim()) return
+    const input = { name: name.trim().normalize('NFC'), message: message.trim().normalize('NFC') }
+    const payload = JSON.stringify(input)
+    if (requestId.current?.payload !== payload) requestId.current = { payload, key: crypto.randomUUID() }
+    setSending(true); setNotice('')
     try {
-      const wish = { id: crypto.randomUUID(), name: name.trim(), message: message.trim(), createdAt: new Date().toISOString() }
-      setWishes(saveWish(storageKey, wish))
-      setName(''); setMessage(''); setNotice('Lời chúc đã được lưu trên trình duyệt này!')
-    } catch {
-      setNotice('Không thể lưu lời chúc. Hãy kiểm tra quyền lưu trữ của trình duyệt.')
-    }
+      const result = await sendWish(context, input, requestId.current.key)
+      if (result.status === 'published') setWishes(items => [result.wish, ...items.filter(item => item.id !== result.wish.id)].slice(0, 50))
+      setNotice(mode === 'preview' ? 'Lời chúc đã xuất hiện trong phiên xem mẫu.' : result.status === 'pending' ? 'Lời chúc đã được nhận và đang chờ duyệt.' : 'Cảm ơn bạn đã gửi lời chúc!')
+      setMessage(''); requestId.current = null
+    } catch { setNotice('Không thể gửi lời chúc. Vui lòng thử lại.') }
+    finally { setSending(false) }
   }
-  return <main className="wedding-content">
-    <header className="section-heading"><Heart size={25}/><h1>Gửi yêu thương</h1><p>Gửi một lời chúc dành cho {wedding.groom.name} và {wedding.bride.name}.</p></header>
-    <div className="relative isolate h-[54dvh] min-h-[390px] max-h-[600px] overflow-hidden rounded-[.8rem] bg-cover bg-center" style={{ backgroundImage: 'linear-gradient(0deg, #241c28a8, #241c2833), url(' + JSON.stringify(wedding.cover) + ')' }}>
-      <div className="absolute inset-0 grid place-content-center justify-items-center font-vowly-serif text-[clamp(2rem,7vw,4rem)] text-white [text-shadow:0_1px_12px_#0008]"><span className="text-[2rem]">♡</span><p>{wedding.groom.name} & {wedding.bride.name}</p></div>
-      {wishes.slice(0, 8).map((wish, index) => <div key={wish.id} className="floating-wish absolute -bottom-36 grid max-w-[49%] gap-[.2rem] rounded-2xl bg-[#fffefaed] px-[.95rem] py-3 text-[.82rem] wrap-anywhere text-[#513e45] shadow-[0_5px_25px_#0002] animate-[float-wish_18s_linear_infinite]" style={{ left: (index % 2 ? 44 : 5) + '%', animationDelay: -(index * 2.9) + 's', animationDuration: (17 + index % 3 * 2) + 's', animationPlayState: playing ? 'running' : 'paused' }}><strong className="text-[.78rem] text-[#8a5363]">{wish.name}</strong><span>{wish.message}</span></div>)}
-      <button type="button" className="absolute right-[.8rem] bottom-[.8rem] rounded-full bg-black/45 p-[.7rem] text-white motion-reduce:hidden" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Tạm dừng hiệu ứng' : 'Bật hiệu ứng'}>{playing ? <Pause size={18}/> : <Play size={18}/>}</button>
+  return <main className="wedding-content min-h-[65vh]">
+    <header className="section-heading"><h1>Gửi yêu thương</h1><p>Để lại lời chúc dành cho {wedding.groom.name} và {wedding.bride.name}.</p></header>
+    {floating && <div className="relative isolate h-[45dvh] min-h-[330px] max-h-[520px] overflow-hidden bg-vowly-accent/10 text-white">
+      <Photo src={wedding.cover} alt="" className="absolute inset-0 size-full" position={wedding.coverPosition}/>
+      <div className="absolute inset-0 bg-black/40"/>
+      <div className="absolute inset-0 grid place-content-center px-5 text-center font-vowly-serif text-[clamp(1.8rem,7vw,4rem)] break-words [text-shadow:0_1px_12px_#0008]"><p>{wedding.groom.name} &amp; {wedding.bride.name}</p></div>
+      {wishes.slice(0, 6).map((wish, index) => <div key={wish.id} aria-hidden="true" className="floating-wish absolute -bottom-36 grid max-w-[47%] gap-1 rounded-xl bg-[#fffefaef] px-3 py-2.5 text-[.8rem] wrap-anywhere text-[#513e45] shadow-sm animate-[float-wish_18s_linear_infinite]" style={{ left: (index % 2 ? 47 : 4) + '%', animationDelay: -(index * 3.2) + 's', animationDuration: (17 + index % 3 * 2) + 's', animationPlayState: playing ? 'running' : 'paused' }}><strong className="text-[#8a5363]">{wish.name}</strong><span>{wish.message}</span></div>)}
+      <button type="button" className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full bg-black/60 text-white motion-reduce:hidden" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Tạm dừng hiệu ứng' : 'Bật hiệu ứng'}>{playing ? <Pause size={18}/> : <Play size={18}/>}</button>
+    </div>}
+    <div className="mx-auto my-8 max-w-[620px]"><InteractionNotice preview={mode === 'preview'} unavailable={unavailable}/>
+      <form className="mt-5 grid gap-5" onSubmit={submit}>
+        <fieldset disabled={sending || unavailable} className="grid gap-5 disabled:opacity-65">
+          <Field label="Tên của bạn"><input className={fieldClass} required value={name} onChange={event => setName(event.target.value)} maxLength={80} placeholder="Nhập tên"/></Field>
+          <Field label="Lời chúc"><textarea className={fieldClass + ' resize-y'} required value={message} onChange={event => setMessage(event.target.value)} maxLength={350} rows={4} placeholder="Chúc hai bạn..."/></Field>
+          {mode === 'remote' && <p className="text-xs text-vowly-muted">Tên và lời chúc có thể được hiển thị công khai sau khi duyệt.</p>}
+          <button className="button primary" type="submit">{sending ? 'Đang gửi…' : 'Gửi lời chúc'}</button>
+        </fieldset>
+        {notice && <p role="status" className="text-sm leading-relaxed text-vowly-muted">{notice}</p>}
+      </form>
     </div>
-    <form className="mx-auto my-8 grid max-w-[620px] gap-[1.1rem]" onSubmit={submit}>
-      <label className={labelClass}>Tên của bạn<input className={fieldClass} required value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder="Nhập tên"/></label>
-      <label className={labelClass}>Lời chúc<textarea className={fieldClass} required value={message} onChange={e => setMessage(e.target.value)} maxLength={240} rows={4} placeholder="Chúc hai bạn..."/></label>
-      <button className="button primary justify-self-start" type="submit"><Send size={16}/> Gửi lời chúc</button>
-      <p role="status" className="text-[.8rem] leading-[1.6] text-vowly-muted">{notice || 'Lời chúc được lưu trên thiết bị này, không đồng bộ giữa các thiết bị.'}</p>
-    </form>
-    <section className="mx-auto grid max-w-[620px] gap-[.8rem]"><h2 className="mb-[.4rem] text-[1.7rem]">Sổ lưu niệm ({wishes.length})</h2>{wishes.map(wish => <article className="flex gap-[.7rem] rounded-lg border border-vowly-line p-4 wrap-anywhere" key={wish.id}><Heart className="mt-[.3rem] shrink-0 text-vowly-accent" size={16}/><div className="min-w-0"><strong>{wish.name}</strong><p className="mt-[.35rem] leading-normal text-vowly-muted">{wish.message}</p></div></article>)}</section>
+    <section className="mx-auto grid max-w-[620px] gap-3"><h2 className="text-[1.7rem]">Sổ lưu niệm</h2>
+      {loadError && <p className="text-sm text-vowly-muted">{loadError} <button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>Thử lại</button></p>}
+      {!unavailable && !loadError && !wishes.length && <p className="text-sm text-vowly-muted">Hãy là người đầu tiên gửi lời chúc.</p>}
+      {wishes.map(wish => <article className="border-b border-vowly-line py-4 wrap-anywhere" key={wish.id}><strong className="text-sm text-vowly-accent">{wish.name}</strong><p className="mt-2 leading-relaxed text-vowly-muted">{wish.message}</p></article>)}
+    </section>
   </main>
 }

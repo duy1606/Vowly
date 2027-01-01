@@ -26,8 +26,9 @@ export async function getWedding(slug: string, signal?: AbortSignal, demo = fals
     cover: asset(data.cover),
     bride: { ...data.bride, image: data.bride.image ? asset(data.bride.image) : undefined },
     groom: { ...data.groom, image: data.groom.image ? asset(data.groom.image) : undefined },
-    gallery: data.gallery.map(image => ({ ...image, src: asset(image.src) })),
-    gifts: data.gifts.map(gift => ({ ...gift, qrImage: asset(gift.qrImage) })),
+    gallery: data.gallery.map(image => ({ ...image, src: asset(image.src), thumbnail: image.thumbnail ? asset(image.thumbnail) : undefined })),
+    gifts: data.gifts.map(gift => ({ ...gift, qrImage: gift.qrImage ? asset(gift.qrImage) : undefined })),
+    metadata: data.metadata ? { ...data.metadata, image: data.metadata.image ? asset(data.metadata.image) : undefined } : undefined,
     music: data.music ? { ...data.music, src: asset(data.music.src) } : undefined,
   }
 }
