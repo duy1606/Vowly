@@ -25,7 +25,8 @@ export function downloadFile(content: string, filename: string, type: string) {
 }
 export function invitationUrl(path: string, search = '') {
   const root = new URL(import.meta.env.BASE_URL, window.location.origin)
-  return import.meta.env.MODE === 'pages'
-    ? root.href + '#' + path + search
-    : new URL(path.replace(/^\//, '') + search, root).href
+  if (import.meta.env.MODE === 'pages') return root.href + '#' + path + search
+  // Cloudflare serves the generated wedding metadata at /w/<slug>/index.html.
+  const cleanPath = /^\/w\/[a-z0-9-]+$/.test(path) ? path + '/' : path
+  return new URL(cleanPath.replace(/^\//, '') + search, root).href
 }

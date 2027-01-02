@@ -26,6 +26,11 @@ Node 24.24.0, Chromium headless qua Playwright Core (tool kiểm thử ngoài pr
 
 Kiểm tra giao diện bằng screenshot Chromium; mẫu dùng chung hai ảnh WebP minh họa cùng cặp đôi, không phải bộ ảnh khách thật. Các phép thử dùng QR/ số tài khoản/ dữ liệu API giả lập, không thực hiện giao dịch. Test viewport ưu tiên chế độ reduced motion; chưa đo FPS hoặc thực hiện profiling trên điện thoại cấu hình thấp. 
 
+## Bổ sung ở cải tiến link published & bàn giao
+
+- `npm run test:publish`: tạo dữ liệu và CSV bàn giao, mã ổn định khi chỉnh sửa, link sạch/hash, từ chối draft, đường dẫn tài nguyên không hợp lệ và cá nhân hóa Standard.
+- Typecheck, lint và build: Pass. Chưa chạy được smoke test Chromium của thay đổi mới vì binary không có trong môi trường; cần xác nhận UI mobile/desktop với mock R2 trước khi triển khai. Cấu hình triển khai và upload thật vẫn do nhà vận hành thực hiện.
+
 ## Kiểm thử tiếp trước khi mở bán
 
 - Android Chrome, iOS Safari, Zalo/Facebook in-app browser thực; thử autoplay, clipboard, chia sẻ, mở file ICS, cử chỉ lightbox và tốc độ mạng yếu.

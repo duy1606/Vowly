@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { wishSchema, wishInputSchema, rsvpInputSchema, rsvpReceiptSchema, type Wish, type WishInput, type RsvpInput, type RsvpReceipt } from '@/shared/types/wedding'
 
 export type InteractionMode = 'preview' | 'remote' | 'unavailable'
-export type InteractionContext = { slug: string; previewKey?: string }
+export type InteractionContext = { slug: string; previewKey?: string; guestCode?: string }
 type WishResult = { status: 'published'; wish: Wish } | { status: 'pending' }
 type PreviewRsvp = RsvpInput & RsvpReceipt
 
@@ -39,7 +39,7 @@ async function request(context: InteractionContext, endpoint: string, init?: Req
   const root = apiRoot()
   if (!root || context.previewKey) throw new Error('Chức năng này chưa được kết nối.')
   const response = await fetch(root + '/weddings/' + encodeURIComponent(context.slug) + '/' + endpoint, {
-    ...init, credentials: 'omit', cache: 'no-store',
+    ...init, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
     headers: { Accept: 'application/json', ...init?.headers },
   })
   if (!response.ok) {
@@ -86,7 +86,7 @@ export async function sendRsvp(context: InteractionContext, input: RsvpInput, id
     store.rsvpKeys.set(idempotencyKey, receipt)
     return receipt
   }
-  return rsvpReceiptSchema.parse(await request(context, 'rsvps', postOptions(validated, idempotencyKey)))
+  return rsvpReceiptSchema.parse(await request(context, 'rsvps', postOptions(context.guestCode ? { ...validated, guestCode: context.guestCode } : validated, idempotencyKey)))
 }
 function csvCell(value: string | number) {
   const text = String(value)

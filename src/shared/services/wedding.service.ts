@@ -1,4 +1,4 @@
-import { weddingSchema, type Wedding } from '@/shared/types/wedding'
+import { guestCodeSchema, weddingGuestSchema, weddingSchema, type Wedding } from '@/shared/types/wedding'
 
 function resolveAsset(src: string, directory: URL) {
   if (!src) return ''
@@ -7,16 +7,29 @@ function resolveAsset(src: string, directory: URL) {
   return result.href
 }
 
-// All published customer files come from the same public prefix; no access keys in the browser.
+function publishedDirectory(slug: string) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Đường dẫn thiệp không hợp lệ.')
+  const root = import.meta.env.VITE_WEDDING_ASSETS_BASE_URL?.trim()
+  if (!root) throw new Error('Thiệp chưa được kết nối với kho dữ liệu. Vui lòng liên hệ người gửi.')
+  const url = new URL(root.replace(/\/$/, '') + '/weddings/' + slug + '/')
+  if (url.username || url.password || url.search || url.hash ||
+      (url.protocol !== 'https:' && !(import.meta.env.DEV && url.protocol === 'http:'))) {
+    throw new Error('Kho dữ liệu thiệp chưa được cấu hình đúng.')
+  }
+  return url
+}
+
+// Only demo routes may read bundled sample data; real links must use published customer data.
 export async function getWedding(slug: string, signal?: AbortSignal, demo = false): Promise<Wedding> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Đường dẫn thiệp không hợp lệ.')
-  const root = import.meta.env.VITE_WEDDING_ASSETS_BASE_URL?.replace(/\/$/, '')
-  const url = !demo && root
-    ? new URL(root + '/weddings/' + slug + '/config.json')
-    : new URL(import.meta.env.BASE_URL + 'demos/weddings/' + slug + '.json', window.location.origin)
-  const response = await fetch(url, { signal })
+  const url = demo
+    ? new URL(import.meta.env.BASE_URL + 'demos/weddings/' + slug + '.json', window.location.origin)
+    : new URL('config.json', publishedDirectory(slug))
+  const response = await fetch(url, { signal, cache: demo ? 'default' : 'no-cache', credentials: 'omit' })
   if (!response.ok) throw new Error('Không tìm thấy thiệp cưới.')
-  const data = weddingSchema.parse(await response.json())
+  const parsed = weddingSchema.safeParse(await response.json())
+  if (!parsed.success) throw new Error('Thông tin thiệp không hợp lệ. Vui lòng liên hệ người gửi.')
+  const data = parsed.data
   if (data.slug !== slug || data.status !== 'published') throw new Error('Thiệp chưa được xuất bản.')
   if (data.expiresAt && new Date(data.expiresAt).getTime() <= Date.now()) throw new Error('Thiệp đã hết thời hạn sử dụng.')
   const directory = new URL('.', url)
@@ -31,4 +44,14 @@ export async function getWedding(slug: string, signal?: AbortSignal, demo = fals
     metadata: data.metadata ? { ...data.metadata, image: data.metadata.image ? asset(data.metadata.image) : undefined } : undefined,
     music: data.music ? { ...data.music, src: asset(data.music.src) } : undefined,
   }
+}
+
+// This is an unlisted, shareable display name, not an authentication credential.
+export async function getWeddingGuest(slug: string, code: string, signal?: AbortSignal) {
+  if (!guestCodeSchema.safeParse(code).success) throw new Error('Đường dẫn khách mời không hợp lệ.')
+  const response = await fetch(new URL('guests/' + code + '.json', publishedDirectory(slug)), {
+    signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+  })
+  if (!response.ok) throw new Error('Không tìm thấy lời mời dành riêng cho khách.')
+  return weddingGuestSchema.parse(await response.json()).name
 }

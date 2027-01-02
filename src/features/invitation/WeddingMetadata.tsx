@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Wedding } from '@/shared/types/wedding'
 
-export default function WeddingMetadata({ wedding, canonicalUrl }: { wedding: Wedding; canonicalUrl: string }) {
+export default function WeddingMetadata({ wedding, canonicalUrl, demo }: { wedding: Wedding; canonicalUrl: string; demo: boolean }) {
   useEffect(() => {
     const oldTitle = document.title
     const title = wedding.metadata?.title || wedding.groom.name + ' & ' + wedding.bride.name + ' – Thiệp cưới'
@@ -19,7 +19,11 @@ export default function WeddingMetadata({ wedding, canonicalUrl }: { wedding: We
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     const oldDescription = meta?.getAttribute('content')
     if (meta) meta.content = description
+    const robots = document.createElement('meta')
+    robots.name = 'robots'; robots.content = 'noindex, nofollow'
+    if (!demo) document.head.append(robots)
     return () => {
+      robots.remove()
       document.title = oldTitle
       for (const change of changes) {
         if (change.added) change.element.remove()
@@ -28,6 +32,6 @@ export default function WeddingMetadata({ wedding, canonicalUrl }: { wedding: We
       }
       if (meta && oldDescription != null) meta.content = oldDescription
     }
-  }, [wedding, canonicalUrl])
+  }, [wedding, canonicalUrl, demo])
   return null
 }
