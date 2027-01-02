@@ -50,7 +50,7 @@ export default function RsvpPage({ wedding, context, guest, embedded = false }: 
         </fieldset>
         {notice && <p role="alert" className="text-sm text-vowly-muted">{notice}</p>}
       </form>}
-      {mode === 'preview' && wedding.plan === 'vip' && !embedded && <div className="mt-8 border-t border-vowly-line pt-5">
+      {mode === 'preview' && !context.showcase && wedding.plan === 'vip' && !embedded && <div className="mt-8 border-t border-vowly-line pt-5">
         <button className="button outline-button w-full" type="button" onClick={() => downloadFile(getPreviewRsvpCsv(context), 'vowly-xac-nhan-mau.csv', 'text/csv;charset=utf-8')}><Download size={17}/> Xuất CSV xem mẫu</button>
         <p className="mt-2 text-center text-xs text-vowly-muted">Chỉ xuất các xác nhận trong phiên xem mẫu này.</p>
       </div>}

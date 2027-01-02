@@ -8,10 +8,10 @@ import { PLAN_FEATURES } from '@/shared/utils/plans'
 import CoverArtwork from '@/templates/CoverArtwork'
 import type { Wedding } from '@/shared/types/wedding'
 
-type Props = { wedding: Wedding; baseUrl: string; search: string; canonicalSearch: string; demo: boolean; guest: string; children: ReactNode }
+type Props = { wedding: Wedding; baseUrl: string; search: string; canonicalSearch: string; demo: boolean; showcase?: boolean; guest: string; children: ReactNode }
 const weddingLink = ({ isActive }: { isActive: boolean }) => 'relative inline-flex min-h-10 items-center justify-center px-2 text-sm whitespace-nowrap transition max-[680px]:text-[.78rem] ' + (isActive ? 'font-semibold text-vowly-accent after:absolute after:bottom-0 after:inset-x-2 after:h-px after:bg-vowly-accent' : 'text-vowly-muted')
 
-export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearch, demo, guest, children }: Props) {
+export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearch, demo, showcase = false, guest, children }: Props) {
   const audio = useRef<HTMLAudioElement>(null)
   const [opened, setOpened] = useState(false)
   const [opening, setOpening] = useState(false)
@@ -74,6 +74,7 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
         <div className="flex gap-2"><input id="guest-preview" className="min-w-0 flex-1 rounded-full border border-vowly-line bg-vowly-paper px-3 py-2 text-sm" value={personalName} onChange={event => setPersonalName(event.target.value)} maxLength={80} placeholder="Ví dụ: Bạn An"/><button className="button outline-button !px-3 !py-2" type="submit">Áp dụng</button></div>
         {guest && <button className="inline-flex items-center justify-center gap-2 text-xs text-vowly-accent" type="button" onClick={() => void share(true)}><Copy size={14}/> Sao chép link cá nhân hóa</button>}
       </form>}
+      {showcase && <p className="max-w-[300px] text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly · Không phải lời mời thực tế</p>}
       {demo && <Link className="flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Chọn mẫu khác</Link>}
     </main> : <>
       <header className="sticky top-0 z-10 border-b border-vowly-line bg-vowly-paper/95 backdrop-blur-sm">
@@ -89,6 +90,7 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
         </div>
       </header>
       {children}
+      {showcase && <p className="border-t border-vowly-line px-4 py-5 text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly. Xác nhận tham dự và lời chúc chỉ được lưu trong phiên xem này.</p>}
       {demo && <div className="border-t border-vowly-line px-4 py-5 text-center"><Link className="inline-flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Khám phá mẫu thiệp khác</Link></div>}
     </>}
     {wedding.music && <button type="button" className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 grid size-12 place-items-center rounded-full bg-vowly-accent text-vowly-on-accent shadow-[0_6px_20px_#0003]" aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'} aria-pressed={playing} title={wedding.music.title} onClick={() => void toggleMusic()}>{playing ? <Music2 size={20}/> : <VolumeX size={20}/>}</button>}

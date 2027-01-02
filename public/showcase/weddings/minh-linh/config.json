@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "slug": "minh-linh",
+  "status": "published",
+  "templateId": "minimalist",
+  "plan": "vip",
+  "groom": {
+    "name": "Minh",
+    "fullName": "Nguyễn Hoàng Minh",
+    "parents": [
+      "Ông Nguyễn Văn An",
+      "Bà Trần Thị Hương"
+    ],
+    "bio": "Minh yêu những chuyến đi, cà phê sáng và những khoảnh khắc giản dị cùng Linh."
+  },
+  "bride": {
+    "name": "Linh",
+    "fullName": "Trần Ngọc Linh",
+    "parents": [
+      "Ông Trần Văn Phúc",
+      "Bà Lê Thị Mai"
+    ],
+    "bio": "Linh thích hoa, những thước phim đẹp và cảm giác bình yên khi được ở cạnh Minh."
+  },
+  "cover": "../../../demos/images/cover.webp",
+  "weddingDate": "2027-05-23T11:00:00+07:00",
+  "quote": "Có những ngày bình thường bỗng trở nên đặc biệt vì mình được đi cùng nhau. Và ngày hôm nay, chúng mình chọn cùng nhau đi hết những ngày còn lại.",
+  "events": [
+    {
+      "name": "Lễ vu quy",
+      "date": "2027-05-23T08:30:00+07:00",
+      "endDate": "2027-05-23T10:00:00+07:00",
+      "venue": "Tư gia nhà gái (minh họa)",
+      "address": "TP. Hồ Chí Minh, Việt Nam",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
+    },
+    {
+      "name": "Tiệc cưới",
+      "date": "2027-05-23T11:00:00+07:00",
+      "endDate": "2027-05-23T13:00:00+07:00",
+      "venue": "Sảnh Vườn Ánh Dương (minh họa)",
+      "address": "TP. Hồ Chí Minh, Việt Nam",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "../../../demos/images/cover.webp",
+      "alt": "Minh và Linh trong khu vườn hoa trắng",
+      "position": {
+        "x": 68,
+        "y": 43
+      }
+    },
+    {
+      "src": "../../../demos/images/gallery-01.webp",
+      "alt": "Khoảnh khắc hạnh phúc của hai đứa",
+      "position": {
+        "x": 50,
+        "y": 44
+      }
+    },
+    {
+      "src": "images/garden-walk.webp",
+      "alt": "Nắm tay nhau đi qua những ngày nắng",
+      "position": {
+        "x": 50,
+        "y": 45
+      }
+    }
+  ],
+  "story": [
+    {
+      "year": "2022",
+      "title": "Một lần tình cờ",
+      "description": "Từ một buổi gặp gỡ cùng bạn bè, chúng mình bắt đầu trò chuyện và nhận ra có thật nhiều sở thích giống nhau."
+    },
+    {
+      "year": "2024",
+      "title": "Yêu thương và trưởng thành",
+      "description": "Những chuyến đi, những bữa tối giản dị và cả những lúc khó khăn đã dạy chúng mình biết lắng nghe, sẻ chia."
+    },
+    {
+      "year": "2026",
+      "title": "Lời cầu hôn",
+      "description": "Một lời hẹn giản dị, nhưng đầy chắc chắn: từ nay, mình sẽ cùng nhau xây dựng một mái nhà."
+    },
+    {
+      "year": "2027",
+      "title": "Về chung một nhà",
+      "description": "Ngày 23 tháng 5, chúng mình cùng mở ra một chương mới, bên những người thân yêu nhất."
+    }
+  ],
+  "gifts": [
+    {
+      "person": "Hộp mừng cưới của Minh & Linh",
+      "qrImage": "images/gift-example.png",
+      "bank": "QR minh họa — không thực hiện chuyển khoản",
+      "accountName": "Không phải tài khoản nhận tiền"
+    }
+  ],
+  "music": {
+    "src": "../../../demos/music/vowly-demo.mp3",
+    "title": "Vowly – Giai điệu ngày cưới"
+  },
+  "coverPosition": {
+    "x": 64,
+    "y": 44
+  },
+  "metadata": {
+    "title": "Minh & Linh – Thiệp cưới | Vowly",
+    "description": "Thiệp cưới minh họa hoàn chỉnh của Minh & Linh, ngày 23.05.2027.",
+    "image": "../../../demos/images/cover.webp"
+  },
+  "rsvpEnabled": true,
+  "wishesEnabled": true
+}

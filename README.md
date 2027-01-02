@@ -31,12 +31,19 @@ VIP **99.000đ**: toàn bộ Standard, 50 ảnh, nhạc tùy chọn, slideshow, 
 
 RSVP/lời chúc có thể tương tác trong phiên xem mẫu; **chưa có Worker/D1** để lưu khách thật; xuất CSV thật chưa có xác thực chủ thiệp. QR/số tài khoản chỉ hiển thị nếu có thông tin được xác minh và cấu hình. Bảng giá công khai ghi rõ phần chưa đồng bộ. Link thiệp thật và mã riêng VIP được chuẩn bị bằng script, chưa có danh sách khách quản lý online. Không có thanh toán, đăng ký, đăng nhập hay trình thiết kế kéo thả. Hai ảnh minh họa cùng cặp đôi được tạo bằng AI; nhạc nền là bản nguyên gốc dùng cho dự án. Không sử dụng dữ liệu riêng của khách trong repository công khai.
 
+## Thiệp hoàn chỉnh
+
+- [Minh & Linh – link chung](https://duy1606.github.io/Vowly/#/w/minh-linh)
+- [Lời mời riêng Anh An & Chị Hà](https://duy1606.github.io/Vowly/#/w/minh-linh?g=79ce9ce5c091f2dba3e2606b21824b12)
+
+Thiệp minh họa độc lập, gói VIP, đầy đủ nội dung, ảnh, nhạc, lịch/bản đồ, QR không thanh toán, RSVP và lời chúc trong RAM phiên xem. Slug `minh-linh` dành riêng cho showcase; thư mục `public/showcase/weddings/minh-linh/` khác với demo và R2. Mọi thiệp thật khác vẫn cần R2; không bắt đầu thu thập dữ liệu cá nhân ở showcase.
+
 ## Đường dẫn
 
 - `/` — trang giới thiệu và chọn gói/mẫu.
 - `/mau-thiep/minimalist?plan=standard` — ví dụ Standard; thay ID và plan để xem mọi tổ hợp.
 - `/mau-thiep/blue?plan=vip&guest=Bạn%20An` — tên khách mời VIP.
-- `/w/<slug>` — thiệp thật đã xuất bản; không bao giờ fallback sang dữ liệu demo. Thêm `/gallery`, `/wishes`, `/rsvp` để truy cập từng mục.
+- `/w/<slug>` — thiệp đã xuất bản; slug minh-linh là thiệp minh họa riêng đã bundle, các slug khác đọc R2 và không fallback sang dữ liệu demo. Thêm `/gallery`, `/wishes`, `/rsvp` để truy cập từng mục.
 - `/w/<slug>?g=<code>` — link VIP không liệt kê theo mã khách; URL không chứa tên khách. Demo vẫn dùng query `guest`.
 - GitHub Pages: `https://duy1606.github.io/Vowly/#/w/duy-linh` (slug minh họa; chỉ hoạt động sau khi xuất bản dữ liệu tương ứng).
 - `/demo/<templateId>` — hỗ trợ các đường dẫn cũ.

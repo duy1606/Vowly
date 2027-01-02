@@ -1,3 +1,4 @@
+import { SHOWCASE_SLUG } from '@/shared/constants/showcase'
 import { Suspense } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import WeddingLayout from '@/layouts/WeddingLayout'
@@ -16,6 +17,7 @@ export default function WeddingRoute({ demo = false }: { demo?: boolean }) {
   const plan = query.get('plan') === 'standard' ? 'standard' : 'vip'
   const sampleTemplate = templateIdSchema.safeParse(params.templateId)
   const slug = demo ? 'minh-linh' : (params.slug ?? '')
+  const showcase = !demo && slug === SHOWCASE_SLUG
   const guestCode = !demo ? (query.get('g') ?? '') : ''
   const result = useWedding(slug, demo, guestCode)
   const segment = params['*']?.replace(/\/$/, '') || 'invitation'
@@ -45,10 +47,10 @@ export default function WeddingRoute({ demo = false }: { demo?: boolean }) {
   else if (guest && guestCode) canonicalParams.set('g', guestCode)
   const search = canonicalParams.size ? '?' + canonicalParams.toString() : ''
   const key = demo ? 'preview:' + wedding.templateId + ':' + wedding.plan : wedding.slug + ':' + guestCode
-  const context = { slug: wedding.slug, previewKey: demo ? key : undefined, guestCode: !demo && guest ? guestCode : undefined }
+  const context = { slug: wedding.slug, previewKey: demo ? key : showcase ? "showcase:" + wedding.slug : undefined, guestCode: !demo && guest ? guestCode : undefined, showcase }
   return <>
     <WeddingMetadata wedding={wedding} demo={demo} canonicalUrl={invitationUrl(baseUrl, canonicalSearch)}/>
-    <WeddingLayout key={key} wedding={wedding} baseUrl={baseUrl} search={search} canonicalSearch={canonicalSearch} demo={demo} guest={guest}>
+    <WeddingLayout key={key} wedding={wedding} baseUrl={baseUrl} search={search} canonicalSearch={canonicalSearch} demo={demo} showcase={showcase} guest={guest}>
     <Suspense fallback={<main className="status-page">Đang tải mẫu thiệp…</main>}>
       <Template wedding={wedding} section={section} baseUrl={baseUrl} search={search} context={context} guest={guest}/>
     </Suspense>

@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Test publishing and showcase
+        run: npm run test:publish && npm run test:showcase
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

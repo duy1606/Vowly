@@ -1,3 +1,4 @@
+import { SHOWCASE_SLUG } from '@/shared/constants/showcase'
 import { guestCodeSchema, weddingGuestSchema, weddingSchema, type Wedding } from '@/shared/types/wedding'
 
 function resolveAsset(src: string, directory: URL) {
@@ -9,6 +10,8 @@ function resolveAsset(src: string, directory: URL) {
 
 function publishedDirectory(slug: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Đường dẫn thiệp không hợp lệ.')
+  // The one official showcase is intentionally bundled and independent of R2.
+  if (slug === SHOWCASE_SLUG) return new URL(import.meta.env.BASE_URL + 'showcase/weddings/' + slug + '/', window.location.origin)
   const root = import.meta.env.VITE_WEDDING_ASSETS_BASE_URL?.trim()
   if (!root) throw new Error('Thiệp chưa được kết nối với kho dữ liệu. Vui lòng liên hệ người gửi.')
   const url = new URL(root.replace(/\/$/, '') + '/weddings/' + slug + '/')
@@ -19,7 +22,7 @@ function publishedDirectory(slug: string) {
   return url
 }
 
-// Only demo routes may read bundled sample data; real links must use published customer data.
+// Catalog samples and the explicit showcase have separate bundled data; all other published links use R2.
 export async function getWedding(slug: string, signal?: AbortSignal, demo = false): Promise<Wedding> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Đường dẫn thiệp không hợp lệ.')
   const url = demo

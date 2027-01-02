@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { wishSchema, wishInputSchema, rsvpInputSchema, rsvpReceiptSchema, type Wish, type WishInput, type RsvpInput, type RsvpReceipt } from '@/shared/types/wedding'
 
 export type InteractionMode = 'preview' | 'remote' | 'unavailable'
-export type InteractionContext = { slug: string; previewKey?: string; guestCode?: string }
+export type InteractionContext = { slug: string; previewKey?: string; guestCode?: string; showcase?: boolean }
 type WishResult = { status: 'published'; wish: Wish } | { status: 'pending' }
 type PreviewRsvp = RsvpInput & RsvpReceipt
 

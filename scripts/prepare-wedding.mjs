@@ -3,6 +3,7 @@ import { readFile, writeFile, copyFile, mkdir, mkdtemp, realpath } from 'node:fs
 import { dirname, resolve, relative, isAbsolute, sep, posix } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { parseArgs } from 'node:util'
+import { SHOWCASE_SLUG } from '../src/shared/constants/showcase.ts'
 import { weddingSchema, weddingGuestSchema, guestCodeSchema } from '../src/shared/types/wedding.ts'
 
 const { positionals, values } = parseArgs({
@@ -22,6 +23,7 @@ const site = httpsBase(values.site)
 const assets = httpsBase(values.assets)
 const configPath = resolve(positionals[0])
 const input = weddingSchema.parse(JSON.parse(await readFile(configPath, 'utf8')))
+if (input.slug === SHOWCASE_SLUG) throw new Error('This slug is reserved for the official illustrative showcase.')
 if (input.status !== 'published') throw new Error('Only customer-approved published weddings may be prepared.')
 if (input.expiresAt && Date.parse(input.expiresAt) <= Date.now()) throw new Error('Wedding has expired.')
 if (!input.cover.trim()) throw new Error('Cover is required.')

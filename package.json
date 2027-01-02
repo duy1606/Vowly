@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "build:cloudflare": "npm run build && node scripts/generate-share-pages.mjs",
     "prepare:wedding": "node scripts/prepare-wedding.mjs",
-    "test:publish": "node --test scripts/prepare-wedding.test.mjs"
+    "test:publish": "node --test scripts/prepare-wedding.test.mjs",
+    "test:showcase": "node --test scripts/showcase.test.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

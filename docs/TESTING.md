@@ -31,6 +31,12 @@ Kiểm tra giao diện bằng screenshot Chromium; mẫu dùng chung hai ảnh W
 - `npm run test:publish`: tạo dữ liệu và CSV bàn giao, mã ổn định khi chỉnh sửa, link sạch/hash, từ chối draft, đường dẫn tài nguyên không hợp lệ và cá nhân hóa Standard.
 - Typecheck, lint và build: Pass. Chưa chạy được smoke test Chromium của thay đổi mới vì binary không có trong môi trường; cần xác nhận UI mobile/desktop với mock R2 trước khi triển khai. Cấu hình triển khai và upload thật vẫn do nhà vận hành thực hiện.
 
+## Thiệp minh họa Minh & Linh
+
+- `npm run test:showcase`: Pass, kiểm tra schema VIP, file ảnh/nhạc/QR, hai buổi lễ, mã khách mời, các chức năng bật và không có số tài khoản thật.
+- `npm run test:publish`: Pass. Typecheck, lint và build GitHub Pages: Pass.
+- Thiệp minh họa lưu tương tác trong RAM và không gửi tới Worker. Test này không chứng minh dữ liệu khách thật đã được triển khai.
+
 ## Kiểm thử tiếp trước khi mở bán
 
 - Android Chrome, iOS Safari, Zalo/Facebook in-app browser thực; thử autoplay, clipboard, chia sẻ, mở file ICS, cử chỉ lightbox và tốc độ mạng yếu.

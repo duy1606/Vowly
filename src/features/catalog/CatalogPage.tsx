@@ -5,6 +5,7 @@ import { catalog } from '@/templates/registry'
 import CoverArtwork from '@/templates/CoverArtwork'
 import { Photo } from '@/shared/components/Photo'
 import { PLAN_FEATURES } from '@/shared/utils/plans'
+import { SHOWCASE_SLUG } from '@/shared/constants/showcase'
 import type { Plan, TemplateId } from '@/shared/types/wedding'
 
 const asset = (name: string) => import.meta.env.BASE_URL + 'demos/images/' + name
@@ -64,6 +65,7 @@ export default function CatalogPage() {
           <p className="mt-5 max-w-[465px] text-[clamp(1rem,1.5vw,1.1rem)] leading-[1.85] text-vowly-muted">Một tấm thiệp mang dấu ấn của hai bạn. Gửi lời mời, chia sẻ album cưới và lưu giữ những khoảnh khắc yêu thương bằng một đường dẫn.</p>
           <div className="mt-7 flex flex-wrap items-center gap-4"><a className="button primary !px-6 !py-4" href="#templates" onClick={event => scrollToSection(event,'templates')}>Khám phá mẫu thiệp <ArrowUpRight size={18}/></a><a className="text-sm font-medium text-vowly-accent underline underline-offset-4" href="#pricing" onClick={event => scrollToSection(event,'pricing')}>Xem bảng giá</a></div>
           <p className="mt-4 text-sm text-vowly-muted">Từ {PLAN_FEATURES.standard.price} / thiệp</p>
+          <Link className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-vowly-accent underline underline-offset-4" to={'/w/' + SHOWCASE_SLUG}>Mở thiệp Minh &amp; Linh hoàn chỉnh <ArrowRight size={15}/></Link>
         </div>
         <div className="relative isolate min-w-0 pb-3 pl-3"><div aria-hidden="true" className="absolute inset-0 top-4 right-4 -z-10 rounded-t-[45%] border border-[#b9ad92]"/><Photo src={asset('cover.webp')} alt="Cặp đôi trong khu vườn hoa" eager className="aspect-[1/1.05] w-full rounded-t-[45%] object-[68%_center] max-[800px]:aspect-[5/4]"/></div>
       </section>

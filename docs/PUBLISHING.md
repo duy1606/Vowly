@@ -1,5 +1,9 @@
 # Bàn giao thiệp khách hàng (không phải demo)
 
+## Thiệp minh họa mở trực tiếp
+
+`/w/minh-linh` là slug dành riêng cho thiệp minh họa hoàn chỉnh đã có sẵn trong source. Thiệp này không phụ thuộc R2, không nhận tiền thật hoặc gửi RSVP/lời chúc vào backend. Không dùng slug này cho đơn khách hàng. Kênh GitHub Pages: https://duy1606.github.io/Vowly/#/w/minh-linh.
+
 ## Ba loại đường dẫn
 
 | Loại | GitHub Pages hiện tại | Domain chính thức sau khi triển khai Cloudflare Pages |
