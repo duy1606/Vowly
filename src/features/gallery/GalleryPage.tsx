@@ -14,7 +14,6 @@ import './GalleryPage.css'
 type GalleryImage = Wedding['gallery'][number]
 type ViewerMode = 'lightbox' | 'film'
 const SLIDE_DURATION = 5500
-const RATIOS = ['aspect-[4/5]', 'aspect-[4/3]', 'aspect-square', 'aspect-[4/3]', 'aspect-[4/5]'] as const
 const TILE_PHOTO = 'size-full object-cover transition-transform duration-[600ms] ease-[cubic-bezier(.2,.65,.35,1)] motion-safe:group-hover:scale-[1.035] motion-safe:group-focus-visible:scale-[1.035]'
 const VIEWER_BUTTON = 'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-[.45rem] rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15 disabled:opacity-45 aria-pressed:bg-white/15 aria-pressed:text-[#f4c9d5]'
 const PETALS = Array.from({ length: 14 }, (_, index) => ({
@@ -41,37 +40,42 @@ function ParallaxPhoto({ image }: { image: GalleryImage }) {
 }
 
 function AlbumTile({
-  image, index, vip, templateId, onSelect,
+  image, index, vip, onSelect, onFilm,
 }: {
   image: GalleryImage
   index: number
   vip: boolean
-  templateId: Wedding['templateId']
   onSelect: () => void
+  onFilm?: () => void
 }) {
   const reduced = useReducedMotion()
-  const ratio = templateId === 'minimalist' ? 'aspect-[4/5]' : templateId === 'luxury' ? 'aspect-[4/5]' : templateId === 'blue' ? (index % 2 === 0 ? 'aspect-[4/3]' : 'aspect-[3/4]') : RATIOS[index % RATIOS.length]
-  const romantic = templateId === 'romantic'
-  const tileStyle = romantic ? 'rounded-sm border border-[#e9d3d5] bg-[#fff9f6] p-[.35rem] shadow-[0_2px_9px_#824c5c12]' : 'bg-transparent p-0'
-  const frameStyle = romantic ? 'rounded-[.12rem] ' + (index % 3 === 0 ? '-rotate-[.4deg]' : index % 3 === 1 ? 'rotate-[.4deg]' : '') : templateId === 'luxury' || templateId === 'heritage' ? 'rounded-none border border-vowly-line' : templateId === 'blue' || templateId === 'minimalist' ? 'rounded-none' : 'rounded-lg'
+  const feature = index % 5 === 0
   return (
-    <motion.button
-      type="button"
-      className={'album-tile group block min-w-0 w-full cursor-zoom-in text-left ' + tileStyle}
-      initial={reduced ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: reduced ? 0 : 0.45, delay: reduced ? 0 : (index % 3) * 0.045 }}
-      aria-label={'Xem ảnh ' + (index + 1)}
-      onClick={onSelect}
-    >
-      <div className={'album-frame relative isolate w-full overflow-hidden bg-vowly-accent/10 ' + ratio + ' ' + frameStyle}>
-        {vip && !reduced && index < 6
-          ? <ParallaxPhoto image={image}/>
-          : <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>}
-        <span className="absolute right-[.65rem] bottom-[.65rem] grid size-[34px] translate-y-1.5 place-items-center rounded-full bg-[#1814149c] text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true"><Maximize2 size={17}/></span>
-      </div>
-    </motion.button>
+    <div className={'album-item' + (feature ? ' album-item--feature' : '')}>
+      <motion.button
+        type="button"
+        className="album-tile group"
+        initial={reduced ? false : { opacity: .55, x: feature ? 0 : index % 2 ? -16 : 16, y: feature ? 14 : 6, scale: 1.025 }}
+        whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: .18 }}
+        transition={{ duration: reduced ? 0 : .7, delay: reduced ? 0 : index % 3 * .07, ease: [.22,1,.36,1] }}
+        aria-label={'Xem ảnh ' + (index + 1)}
+        onClick={onSelect}
+      >
+        <div className="album-frame">
+          {vip && !reduced && index < 6
+            ? <ParallaxPhoto image={image}/>
+            : <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>}
+          <span className="album-expand" aria-hidden="true"><Maximize2 size={17}/></span>
+        </div>
+      </motion.button>
+      {onFilm && <div className="album-film-overlay">
+        <button className="album-film-launch" type="button" onClick={onFilm}>
+          <span className="album-film-play"><Play size={18} fill="currentColor"/></span>
+          <span>Xem trình chiếu</span>
+        </button>
+      </div>}
+    </div>
   )
 }
 
@@ -106,7 +110,9 @@ function GalleryViewer({
   const film = mode === 'film' && vip
   const [active, setActive] = useState(startIndex)
   const [playing, setPlaying] = useState(film && images.length > 1)
-  const [petals, setPetals] = useState(film && !reduced && templateId === 'romantic')
+  const [petals, setPetals] = useState(film && !reduced)
+  const remaining = useRef(SLIDE_DURATION)
+  const lastSlide = useRef(startIndex)
   const count = images.length
   const image = images[active]
 
@@ -127,11 +133,22 @@ function GalleryViewer({
   }, [])
 
   useEffect(() => {
+    if (lastSlide.current !== active) {
+      remaining.current = SLIDE_DURATION
+      lastSlide.current = active
+    }
     if (!film || !playing || count < 2) return
-    const timer = window.setInterval(() => {
+    const started = performance.now()
+    const timer = window.setTimeout(() => {
       setActive(index => (index + 1) % count)
-    }, SLIDE_DURATION)
-    return () => window.clearInterval(timer)
+    }, Math.max(0, remaining.current))
+    const onVisibility = () => { if (document.hidden) setPlaying(false) }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.clearTimeout(timer)
+      remaining.current = Math.max(0, remaining.current - (performance.now() - started))
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [active, film, playing, count])
 
   function move(direction: number) {
@@ -159,7 +176,7 @@ function GalleryViewer({
   return (
     <dialog
       ref={dialogRef}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-[#151311] p-0 text-white open:grid open:grid-rows-[auto_minmax(0,1fr)_auto] backdrop:bg-[#151311]"
+      className={"album-viewer album-viewer--" + templateId + " fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-[#151311] p-0 text-white open:grid open:grid-rows-[auto_minmax(0,1fr)_auto] backdrop:bg-[#151311]"}
       aria-label={film ? 'Trình chiếu ảnh cưới' : 'Xem ảnh cưới'}
       onCancel={event => { event.preventDefault(); onClose() }}
       onKeyDown={event => {
@@ -187,11 +204,7 @@ function GalleryViewer({
         </button>
       </header>
       <div className="relative isolate min-h-0 overflow-hidden">
-        {film && <div
-          className="pointer-events-none absolute -inset-[25px] bg-cover bg-center blur-[24px] brightness-[.23] saturate-80"
-          style={{ backgroundImage: 'url(' + JSON.stringify(image.src) + ')' }}
-          aria-hidden="true"
-        />}
+        {film && <div className="album-progress" aria-hidden="true"><span key={active} style={{ animationDuration: SLIDE_DURATION + 'ms', animationPlayState: playing ? 'running' : 'paused' }}/></div>}
         <div
           className="absolute inset-y-0 inset-x-[clamp(2.5rem,5vw,4.8rem)] touch-pan-y overflow-hidden max-[680px]:inset-x-0"
           onPointerDown={onPointerDown}
@@ -201,14 +214,15 @@ function GalleryViewer({
         >
           <AnimatePresence initial={false} mode="sync">
             <motion.div
-              className="pointer-events-none absolute inset-0 grid place-items-center"
+              className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
               key={active}
-              initial={reduced ? false : { opacity: 0, scale: vip ? 1.025 : 1 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={reduced ? {} : { opacity: 0 }}
-              transition={{ duration: reduced ? 0 : vip ? 0.55 : 0.24 }}
+              transition={{ duration: reduced ? 0 : film ? .85 : .25, ease: 'easeInOut' }}
             >
-              <div className={'grid size-full place-items-center overflow-hidden ' + (film && !reduced ? 'animate-[album-ken-burns_5.5s_linear_both]' : '') + (!playing ? ' [animation-play-state:paused]' : '')}>
+              {film && <div className="album-film-backdrop" style={{ backgroundImage: 'url(' + JSON.stringify(image.src) + ')' }} aria-hidden="true"/>}
+              <div className={'relative grid size-full place-items-center overflow-hidden ' + (film && !reduced ? 'animate-[album-ken-burns_5.5s_linear_both]' : '') + (!playing ? ' [animation-play-state:paused]' : '')}>
                 <Photo src={image.src} alt={image.alt} className="album-viewer-image size-full object-contain select-none [-webkit-user-drag:none] [&.photo-fallback]:h-auto [&.photo-fallback]:w-[min(70%,400px)] [&.photo-fallback]:aspect-[4/3]" eager/>
               </div>
             </motion.div>
@@ -255,19 +269,16 @@ export default function GalleryPage({ wedding, embedded = false }: { wedding: We
   const Container = embedded ? 'div' : 'main'
   return (
     <Container className={embedded ? 'album-embedded' : 'wedding-content album-page min-h-[70vh]'}>
-      <motion.div className={embedded ? "album-controls" : "section-heading pb-[clamp(1.5rem,4vw,2.8rem)]"}
+      {!embedded && <motion.div className="section-heading pb-[clamp(1.5rem,4vw,2.8rem)]"
         initial={reduced ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.55 }}
       >
-        {!embedded && <><Images size={24}/><h1>Album ảnh cưới</h1><p>Những khoảnh khắc chúng mình luôn muốn giữ lại.</p></>}
-        {vip && images.length > 0 && <button className="button primary mt-[.45rem]" type="button" onClick={() => setViewer({ index: 0, mode: 'film' })}>
-          <Play size={17} fill="currentColor"/> Xem trình chiếu
-        </button>}
-      </motion.div>
+        <Images size={24}/><h1>Album ảnh cưới</h1>
+      </motion.div>}
       {images.length > 0
         ? <div className="album-grid">
-            {visibleImages.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} templateId={wedding.templateId} onSelect={() => setViewer({ index, mode: 'lightbox' })}/>)}
+            {visibleImages.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} onSelect={() => setViewer({ index, mode: 'lightbox' })} onFilm={vip && index === 0 ? () => setViewer({ index: 0, mode: 'film' }) : undefined}/>)}
           </div>
         : <p className="text-center text-vowly-muted">Chưa có ảnh.</p>}
       {embedded && images.length > 5 && <div className="album-controls"><button className="button outline-button" type="button" onClick={() => setShowAll(value => !value)}>{showAll ? "Thu gọn album" : "Xem tất cả " + images.length + " ảnh"}</button></div>}

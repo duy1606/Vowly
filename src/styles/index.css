@@ -90,13 +90,6 @@
   .status-page h1 { @apply text-[2.2rem]; }
 }
 
-/* Only bespoke animation keyframes and their reduced-motion alternatives. */
-@keyframes float-wish {
-  0% { transform: translateY(0); opacity: 0; }
-  12%, 85% { opacity: 1; }
-  100% { transform: translateY(-82dvh); opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .floating-wish { display: none; }
 }

@@ -1,12 +1,43 @@
-/* Only custom album effects; layout and styling are Tailwind utilities in JSX. */
-@keyframes album-ken-burns {
-  from { transform: scale(1); }
-  to { transform: scale(1.065); }
+/* A full-bleed editorial photo story; widths never exceed the viewport. */
+.album-page { max-width: none; padding-inline: 0; }
+.album-page .section-heading { padding-inline: 20px; }
+.album-embedded, .album-page { min-width: 0; width: 100%; }
+.album-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 4px; min-width: 0; width: 100%; }
+.album-item { position: relative; min-width: 0; width: 100%; height: clamp(190px,58vw,370px); overflow: hidden; isolation: isolate; grid-column: span 5; }
+.album-item:nth-child(5n+2), .album-item:nth-child(5n+5) { grid-column: span 7; }
+.album-item.album-item--feature { grid-column: 1/-1; height: clamp(310px,101vw,570px); }
+.album-item:last-child:nth-child(5n+2), .album-item:last-child:nth-child(5n+4) { grid-column: 1/-1; height: clamp(245px,67vw,420px); }
+.album-tile { display: block; width: 100%; height: 100%; min-width: 0; border: 0; padding: 0; background: color-mix(in srgb,var(--accent) 12%,var(--paper)); cursor: zoom-in; }
+.album-tile:focus-visible { outline-offset: -4px; }
+.album-frame { position: relative; width: 100%; height: 100%; isolation: isolate; overflow: hidden; }
+.album-expand { position: absolute; right: 10px; top: 10px; display: grid; place-content: center; width: 32px; height: 32px; background: #17131166; border: 1px solid #ffffff50; border-radius: 50%; color: white; opacity: .9; }
+.album-film-overlay { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: center; padding: 40px 20px 20px; pointer-events: none; background: linear-gradient(transparent,#0e120d9c); }
+.album-film-launch { pointer-events: auto; display: inline-flex; align-items: center; gap: .7rem; min-height: 48px; padding: 5px 15px 5px 6px; border: 1px solid #ffffff9c; background: #23292366; color: #fff; border-radius: 100px; font-size: .86rem; font-weight: 600; box-shadow: 0 3px 14px #0003; }
+.album-film-play { display: grid; place-items: center; width: 36px; height: 36px; padding-left: 2px; border-radius: 50%; background: #fff; color: #384037; }
+.album-controls { display: flex; justify-content: center; padding: 1.3rem 20px 0; }
+.album-progress { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 2px; background: #ffffff22; pointer-events: none; }
+.album-progress span { display: block; height: 100%; background: #e9d1a6; transform-origin: left; animation: album-progress linear both; }
+.album-film-backdrop { position: absolute; inset: -18px; background-size: cover; background-position: center; filter: blur(14px) brightness(.37) saturate(.8); }
+.album-viewer--romantic .album-progress span { background: #f3bfc9; }
+.album-viewer--blue .album-progress span { background: #adc6e3; }
+@media (min-width: 768px) {
+  .album-grid { gap: 6px; }
+  .album-item { height: clamp(220px,26vw,390px); }
+  .album-item.album-item--feature { grid-column: span 7; grid-row: span 2; height: auto; min-height: clamp(440px,52vw,780px); }
+  .album-item:nth-child(5n+2), .album-item:nth-child(5n+3), .album-item:nth-child(5n+4) { grid-column: span 5; }
+  .album-item:nth-child(5n+5) { grid-column: span 7; }
+  .album-item:last-child:nth-child(5n+4) { grid-column: 1/-1; height: clamp(220px,30vw,390px); }
+  .album-item.album-item--feature:last-child { grid-column: 1/-1; grid-row: span 1; min-height: 0; height: clamp(330px,52vw,660px); }
+  .album-item.album-item--feature:has(+ .album-item:last-child) { grid-row: span 1; min-height: 0; height: clamp(300px,40vw,540px); }
+  .album-item:last-child:nth-child(5n+2) { grid-column: span 5; height: clamp(300px,40vw,540px); }
+  .album-film-overlay { padding-bottom: 30px; }
 }
-
+@keyframes album-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes album-ken-burns { from { transform: scale(1); } to { transform: scale(1.055); } }
 @keyframes album-petal-fall {
-  0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; }
-  12% { opacity: 0.62; }
-  85% { opacity: 0.45; }
-  100% { transform: translate3d(5rem, 100dvh, 0) rotate(460deg); opacity: 0; }
+  0% { transform: translate3d(0,-2rem,0) rotate(0deg); opacity: 0; }
+  12% { opacity: .5; }
+  85% { opacity: .35; }
+  100% { transform: translate3d(5rem,100dvh,0) rotate(460deg); opacity: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .album-progress span { animation: none; } }
