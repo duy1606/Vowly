@@ -30,7 +30,7 @@
       "name": "Lễ vu quy",
       "date": "2027-05-23T08:30:00+07:00",
       "endDate": "2027-05-23T10:00:00+07:00",
-      "venue": "Tư gia nhà gái (minh họa)",
+      "venue": "Tư gia nhà gái",
       "address": "TP. Hồ Chí Minh, Việt Nam",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
     },
@@ -38,7 +38,7 @@
       "name": "Tiệc cưới",
       "date": "2027-05-23T11:00:00+07:00",
       "endDate": "2027-05-23T13:00:00+07:00",
-      "venue": "Sảnh Vườn Ánh Dương (minh họa)",
+      "venue": "Sảnh Vườn Ánh Dương",
       "address": "TP. Hồ Chí Minh, Việt Nam",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City"
     }
@@ -95,8 +95,7 @@
     {
       "person": "Hộp mừng cưới của Minh & Linh",
       "qrImage": "images/gift-example.png",
-      "bank": "QR minh họa — không thực hiện chuyển khoản",
-      "accountName": "Không phải tài khoản nhận tiền"
+      "bank": "QR minh họa · không chuyển khoản"
     }
   ],
   "music": {
@@ -109,7 +108,7 @@
   },
   "metadata": {
     "title": "Minh & Linh – Thiệp cưới | Vowly",
-    "description": "Thiệp cưới minh họa hoàn chỉnh của Minh & Linh, ngày 23.05.2027.",
+    "description": "Thiệp cưới Minh & Linh, ngày 23.05.2027 — Vowly.",
     "image": "../../../demos/images/cover.webp"
   },
   "rsvpEnabled": true,

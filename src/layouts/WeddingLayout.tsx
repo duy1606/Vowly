@@ -42,7 +42,7 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
     const url = invitationUrl(baseUrl, personalized ? search : canonicalSearch)
     const title = wedding.groom.name + ' & ' + wedding.bride.name
     try {
-      if (!personalized && navigator.share) await navigator.share({ title, text: 'Trân trọng kính mời bạn đến dự lễ cưới.', url })
+      if (!personalized && navigator.share) await navigator.share({ title, text: showcase || demo ? 'Thiệp cưới từ Vowly' : 'Trân trọng kính mời bạn đến dự lễ cưới.', url })
       else { await copyText(url); setNotice('Đã sao chép đường dẫn thiệp.') }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
@@ -74,7 +74,6 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
         <div className="flex gap-2"><input id="guest-preview" className="min-w-0 flex-1 rounded-full border border-vowly-line bg-vowly-paper px-3 py-2 text-sm" value={personalName} onChange={event => setPersonalName(event.target.value)} maxLength={80} placeholder="Ví dụ: Bạn An"/><button className="button outline-button !px-3 !py-2" type="submit">Áp dụng</button></div>
         {guest && <button className="inline-flex items-center justify-center gap-2 text-xs text-vowly-accent" type="button" onClick={() => void share(true)}><Copy size={14}/> Sao chép link cá nhân hóa</button>}
       </form>}
-      {showcase && <p className="max-w-[300px] text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly · Không phải lời mời thực tế</p>}
       {demo && <Link className="flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Chọn mẫu khác</Link>}
     </main> : <>
       {section !== 'invitation' && <div className="wedding-back"><Link to={baseUrl + search}><ArrowLeft size={17}/> Về thiệp cưới</Link></div>}
@@ -82,7 +81,7 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
       <div className="wedding-share">
         <button className="button outline-button" type="button" onClick={() => void share()} aria-label="Chia sẻ thiệp chung"><Share2 size={16}/> Chia sẻ thiệp</button>
       </div>
-      {showcase && <p className="border-t border-vowly-line px-4 py-5 text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly. Xác nhận tham dự và lời chúc chỉ được lưu trong phiên xem này.</p>}
+      {showcase && section !== 'invitation' && <p className="px-4 pb-6 text-center text-xs text-vowly-muted">Thiệp mẫu Vowly</p>}
       {demo && <div className="border-t border-vowly-line px-4 py-5 text-center"><Link className="inline-flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Khám phá mẫu thiệp khác</Link></div>}
     </>}
     {wedding.music && <button type="button" className="wedding-music" aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'} aria-pressed={playing} title={wedding.music.title} onClick={() => void toggleMusic()}>{playing ? <Music2 size={20}/> : <VolumeX size={20}/>}</button>}

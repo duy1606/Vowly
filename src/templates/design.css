@@ -171,3 +171,9 @@
 @media (prefers-reduced-motion: reduce) {
   .envelope-paper, .envelope-flap { transition: none; }
 }
+
+/* Reading mode stays unobtrusive until a guest explicitly starts it. */
+.wedding-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .65rem; margin-top: .4rem; }
+.wedding-hero-actions .wedding-hero-scroll { margin-top: 0; }
+.wedding-hero-auto { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 .85rem; border: 1px solid currentColor; border-radius: 99px; font-size: .78rem; font-weight: 500; }
+.wedding-auto-scroll { position: fixed; z-index: 20; bottom: max(12px,env(safe-area-inset-bottom)); left: max(12px,env(safe-area-inset-left)); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb,var(--paper) 96%,transparent); color: var(--accent); box-shadow: 0 3px 16px #0002; font-size:.78rem; font-weight: 600; }

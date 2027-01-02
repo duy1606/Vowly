@@ -41,7 +41,7 @@ export default function GuestbookPage({ wedding, context, guest, embedded = fals
     try {
       const result = await sendWish(context, input, requestId.current.key)
       if (result.status === 'published') setWishes(items => [result.wish, ...items.filter(item => item.id !== result.wish.id)].slice(0, 50))
-      setNotice(mode === 'preview' ? 'Lời chúc đã xuất hiện trong phiên xem mẫu.' : result.status === 'pending' ? 'Lời chúc đã được nhận và đang chờ duyệt.' : 'Cảm ơn bạn đã gửi lời chúc!')
+      setNotice(mode === 'preview' ? 'Đã lưu lời chúc trong phiên này.' : result.status === 'pending' ? 'Lời chúc đã được nhận và đang chờ duyệt.' : 'Cảm ơn bạn đã gửi lời chúc!')
       setMessage(''); requestId.current = null
     } catch { setNotice('Không thể gửi lời chúc. Vui lòng thử lại.') }
     finally { setSending(false) }

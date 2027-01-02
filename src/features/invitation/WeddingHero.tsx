@@ -1,10 +1,10 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronsDown, Pause } from 'lucide-react'
 import { Photo } from '@/shared/components/Photo'
 import { formatDate } from '@/shared/utils/date'
 import type { Wedding } from '@/shared/types/wedding'
 
-export default function WeddingHero({ wedding, guest }: { wedding: Wedding; guest: string }) {
+export default function WeddingHero({ wedding, guest, autoScrolling, toggleAutoScroll }: { wedding: Wedding; guest: string; autoScrolling: boolean; toggleAutoScroll: () => void }) {
   const reduced = useReducedMotion()
   const date = formatDate(wedding.weddingDate).replaceAll('/', ' · ')
   return <section className={'wedding-hero wedding-hero--' + wedding.templateId} aria-label="Bìa thiệp cưới">
@@ -17,9 +17,13 @@ export default function WeddingHero({ wedding, guest }: { wedding: Wedding; gues
       {guest && <p className="wedding-hero-guest">{guest}</p>}
       <h1 className="wedding-hero-names"><span>{wedding.groom.name}</span><i>&amp;</i><span>{wedding.bride.name}</span></h1>
       <p className="wedding-hero-date">{date}</p>
-      <button className="wedding-hero-scroll" type="button" aria-label="Xem nội dung thiệp cưới" onClick={() => document.getElementById('invitation-details')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })}>
+      <div className="wedding-hero-actions"><button className="wedding-hero-scroll" type="button" aria-label="Xem nội dung thiệp cưới" onClick={() => document.getElementById('invitation-details')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })}>
         <ChevronDown size={22} strokeWidth={1.6}/>
       </button>
+      <button className="wedding-hero-auto" data-auto-scroll-control type="button" aria-pressed={autoScrolling} onClick={toggleAutoScroll}>
+        {autoScrolling ? <Pause size={17}/> : <ChevronsDown size={19} strokeWidth={1.6}/>}
+        {autoScrolling ? 'Dừng cuộn' : 'Tự cuộn'}
+      </button></div>
     </motion.div>
   </section>
 }

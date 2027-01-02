@@ -1,6 +1,7 @@
 import { Fragment, lazy, Suspense, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, MapPin } from 'lucide-react'
+import { CalendarDays, MapPin, ChevronsDown, Pause } from 'lucide-react'
+import { useAutoScroll } from '@/shared/hooks/useAutoScroll'
 import { Countdown } from '@/shared/components/Countdown'
 import { Photo } from '@/shared/components/Photo'
 import { formatEvent } from '@/shared/utils/date'
@@ -49,6 +50,7 @@ function EventList({ wedding }: { wedding: Wedding }) {
 }
 export default function InvitationPage({ wedding, guest, context }: { wedding: Wedding; guest: string; context: InteractionContext }) {
   const features = PLAN_FEATURES[wedding.plan]
+  const autoScroll = useAutoScroll()
   const sections: Record<SectionId, ReactNode> = {
     summary: <Section className="inv-summary"><h2 className="mb-4">Chúng mình cưới rồi!</h2>{wedding.quote && <blockquote>{wedding.quote}</blockquote>}<Countdown date={wedding.weddingDate}/></Section>,
     family: <Section className="inv-family-section" title={wedding.templateId === 'heritage' ? 'Hai bên gia đình' : 'Cô dâu & chú rể'}>
@@ -72,10 +74,14 @@ export default function InvitationPage({ wedding, guest, context }: { wedding: W
     wishes: wedding.wishesEnabled && <Section className="inv-wishes-section" title="Gửi lời chúc yêu thương">
       <Suspense fallback={sectionLoading}><GuestbookPage wedding={wedding} context={context} guest={guest} embedded/></Suspense>
     </Section>,
-    finale: <Section className="inv-finale"><h2>Cảm ơn bạn!</h2><p className="max-w-[440px] text-vowly-muted leading-relaxed">Sự hiện diện của bạn là món quà ý nghĩa nhất.</p><p className="mt-2 font-vowly-serif text-[1.4rem] italic text-vowly-accent">{wedding.groom.name} &amp; {wedding.bride.name}</p><Link className="mt-5 text-xs text-vowly-muted" to="/">Vowly ♡</Link></Section>,
+    finale: <Section className="inv-finale"><h2>Cảm ơn bạn!</h2><p className="max-w-[440px] text-vowly-muted leading-relaxed">Sự hiện diện của bạn là món quà ý nghĩa nhất.</p><p className="mt-2 font-vowly-serif text-[1.4rem] italic text-vowly-accent">{wedding.groom.name} &amp; {wedding.bride.name}</p><Link className="mt-5 text-xs text-vowly-muted" to="/">{context.showcase ? 'Thiệp mẫu Vowly' : 'Vowly ♡'}</Link></Section>,
   }
   return <main>
-    <WeddingHero wedding={wedding} guest={guest}/>
+    <WeddingHero wedding={wedding} guest={guest} autoScrolling={autoScroll.running} toggleAutoScroll={autoScroll.toggle}/>
     <div id="invitation-details" className="invitation-body">{orders[wedding.templateId].map(id => sections[id] && <Fragment key={id}>{sections[id]}</Fragment>)}</div>
+    {autoScroll.activated && <button className="wedding-auto-scroll" data-auto-scroll-control type="button" aria-pressed={autoScroll.running} onClick={autoScroll.toggle} aria-label={autoScroll.running ? 'Tạm dừng tự cuộn thiệp' : 'Tiếp tục tự cuộn thiệp'}>
+      {autoScroll.running ? <Pause size={18}/> : <ChevronsDown size={20}/>}
+      <span>{autoScroll.running ? 'Dừng cuộn' : 'Tự cuộn'}</span>
+    </button>}
   </main>
 }

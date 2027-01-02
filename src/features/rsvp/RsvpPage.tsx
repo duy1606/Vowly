@@ -35,9 +35,9 @@ export default function RsvpPage({ wedding, context, guest, embedded = false }: 
       <InteractionNotice preview={mode === 'preview'} unavailable={unavailable}/>
       {success ? <div className="my-10 grid justify-items-center gap-4 text-center" role="status">
         <Check size={28} className="text-vowly-accent"/>
-        <h2 className="text-[1.7rem]">{mode === 'preview' ? 'Đã ghi nhận trong phiên xem mẫu' : 'Cảm ơn bạn đã xác nhận!'}</h2>
+        <h2 className="text-[1.7rem]">{mode === 'preview' ? 'Đã ghi nhận phản hồi' : 'Cảm ơn bạn đã xác nhận!'}</h2>
         <p className="text-sm text-vowly-muted">{attendance === 'yes' ? 'Hẹn gặp bạn trong ngày cưới.' : 'Cảm ơn bạn đã dành thời gian phản hồi.'}</p>
-        {mode === 'preview' && <button className="button outline-button" onClick={() => setSuccess(false)}>Thử xác nhận khác</button>}
+        {mode === 'preview' && <button className="button outline-button" onClick={() => setSuccess(false)}>Gửi phản hồi khác</button>}
       </div> : <form className="mt-6 grid gap-5" onSubmit={submit}>
         <fieldset className="grid min-w-0 gap-5 disabled:opacity-65" disabled={unavailable || sending}>
           <Field label="Tên khách mời"><input className={fieldClass} value={name} readOnly={Boolean(context.guestCode)} onChange={event => setName(event.target.value)} required maxLength={80} autoComplete="name" placeholder="Nhập tên của bạn"/></Field>
