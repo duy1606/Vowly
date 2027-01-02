@@ -11,6 +11,6 @@ export default function TemplateContent({ wedding, section, baseUrl, search, con
     {section === 'gallery' ? <GalleryPage wedding={wedding}/>
       : section === 'wishes' ? <GuestbookPage wedding={wedding} context={context} guest={guest}/>
       : section === 'rsvp' ? <RsvpPage wedding={wedding} context={context} guest={guest}/>
-      : <InvitationPage wedding={wedding} galleryUrl={baseUrl + '/gallery' + search} wishesUrl={baseUrl + '/wishes' + search} rsvpUrl={baseUrl + '/rsvp' + search} guest={guest}/>}
+      : <InvitationPage wedding={wedding} galleryUrl={baseUrl + '/gallery' + search} wishesUrl={baseUrl + '/wishes' + search} context={context} guest={guest}/>}
   </Suspense>
 }

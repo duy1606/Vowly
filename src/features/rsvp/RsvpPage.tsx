@@ -5,7 +5,7 @@ import { getInteractionMode, sendRsvp, getPreviewRsvpCsv, type InteractionContex
 import { downloadFile } from '@/shared/utils/share'
 import { Field, InteractionNotice, fieldClass } from '@/shared/components/InteractionFields'
 
-export default function RsvpPage({ wedding, context, guest }: { wedding: Wedding; context: InteractionContext; guest: string }) {
+export default function RsvpPage({ wedding, context, guest, embedded = false }: { wedding: Wedding; context: InteractionContext; guest: string; embedded?: boolean }) {
   const mode = getInteractionMode(context)
   const unavailable = mode === 'unavailable' || !wedding.rsvpEnabled
   const [name, setName] = useState(guest)
@@ -28,8 +28,9 @@ export default function RsvpPage({ wedding, context, guest }: { wedding: Wedding
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Không thể gửi xác nhận. Vui lòng thử lại.') }
     finally { setSending(false) }
   }
-  return <main className="wedding-content min-h-[65vh]">
-    <header className="section-heading"><h1>Xác nhận tham dự</h1><p>Hãy cho {wedding.groom.name} và {wedding.bride.name} biết bạn có thể đến chung vui không nhé.</p></header>
+  const Container = embedded ? 'div' : 'main'
+  return <Container className={embedded ? '' : 'wedding-content min-h-[65vh]'}>
+    {!embedded && <header className="section-heading"><h1>Xác nhận tham dự</h1><p>Hãy cho {wedding.groom.name} và {wedding.bride.name} biết bạn có thể đến chung vui không nhé.</p></header>}
     <div className="mx-auto max-w-[520px]">
       <InteractionNotice preview={mode === 'preview'} unavailable={unavailable}/>
       {success ? <div className="my-10 grid justify-items-center gap-4 text-center" role="status">
@@ -39,7 +40,7 @@ export default function RsvpPage({ wedding, context, guest }: { wedding: Wedding
         {mode === 'preview' && <button className="button outline-button" onClick={() => setSuccess(false)}>Thử xác nhận khác</button>}
       </div> : <form className="mt-6 grid gap-5" onSubmit={submit}>
         <fieldset className="grid min-w-0 gap-5 disabled:opacity-65" disabled={unavailable || sending}>
-          <Field label="Tên khách mời"><input className={fieldClass} value={name} onChange={event => setName(event.target.value)} required maxLength={80} autoComplete="name" placeholder="Nhập tên của bạn"/></Field>
+          <Field label="Tên khách mời"><input className={fieldClass} value={name} readOnly={Boolean(context.guestCode)} onChange={event => setName(event.target.value)} required maxLength={80} autoComplete="name" placeholder="Nhập tên của bạn"/></Field>
           <fieldset className="grid gap-3"><legend className="mb-2 text-sm font-medium">Bạn có thể tham dự không?</legend>
             {([['yes','Mình sẽ tham dự'],['no','Rất tiếc, mình không thể đến']] as const).map(([value,label]) => <label key={value} className="flex cursor-pointer items-center gap-3 border-b border-vowly-line py-3 text-sm"><input name="attendance" type="radio" value={value} checked={attendance === value} onChange={() => setAttendance(value)} className="size-4 accent-vowly-accent"/>{label}</label>)}
           </fieldset>
@@ -49,10 +50,10 @@ export default function RsvpPage({ wedding, context, guest }: { wedding: Wedding
         </fieldset>
         {notice && <p role="alert" className="text-sm text-vowly-muted">{notice}</p>}
       </form>}
-      {mode === 'preview' && wedding.plan === 'vip' && <div className="mt-8 border-t border-vowly-line pt-5">
+      {mode === 'preview' && wedding.plan === 'vip' && !embedded && <div className="mt-8 border-t border-vowly-line pt-5">
         <button className="button outline-button w-full" type="button" onClick={() => downloadFile(getPreviewRsvpCsv(context), 'vowly-xac-nhan-mau.csv', 'text/csv;charset=utf-8')}><Download size={17}/> Xuất CSV xem mẫu</button>
         <p className="mt-2 text-center text-xs text-vowly-muted">Chỉ xuất các xác nhận trong phiên xem mẫu này.</p>
       </div>}
     </div>
-  </main>
+  </Container>
 }

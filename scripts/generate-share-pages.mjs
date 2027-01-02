@@ -42,7 +42,7 @@ for (const item of records) {
   const directory = resolve(out,'w',item.slug)
   await mkdir(directory,{ recursive:true })
   const url = new URL('w/' + item.slug + '/', site).href
-  await writeFile(resolve(directory,'index.html'),metaHtml(index,{ title:item.title.slice(0,160),description:item.description.slice(0,320),image:image.href,url }))
+  await writeFile(resolve(directory,'index.html'),metaHtml(index,{ title:item.title.slice(0,160),description:item.description.slice(0,320),image:image.href,url }).replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>'))
 }
 // Remove catch-all rewrite so the generated wedding HTML is actually served by Pages.
 await rm(resolve(out,'_redirects'), { force: true })

@@ -129,3 +129,13 @@
   .envelope-paper, .envelope-flap { transition: none; }
   .theme-romantic .inv-memories > :nth-child(even) { transform: none; }
 }
+
+/* The invitation's most useful guest actions are accessible immediately after the cover. */
+.invitation-quick-actions {
+  display: flex;
+  justify-content: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  padding: .5rem 1rem 1.5rem;
+}
+.invitation-quick-actions .button { min-height: 44px; }

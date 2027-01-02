@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
-    "build:cloudflare": "npm run build && node scripts/generate-share-pages.mjs"
+    "build:cloudflare": "npm run build && node scripts/generate-share-pages.mjs",
+    "prepare:wedding": "node scripts/prepare-wedding.mjs",
+    "test:publish": "node --test scripts/prepare-wedding.test.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

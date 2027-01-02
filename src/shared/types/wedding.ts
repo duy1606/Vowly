@@ -37,6 +37,9 @@ export const weddingSchema = z.object({
   rsvpEnabled: z.boolean().default(true),
   expiresAt: z.iso.datetime({ offset: true }).optional(),
 })
+// Guest records are individually addressed by a random, unlisted code, not embedded in config.json.
+export const guestCodeSchema = z.string().regex(/^[a-f0-9]{32}$/)
+export const weddingGuestSchema = z.object({ name: z.string().trim().min(1).max(80).transform(value => value.normalize('NFC')) })
 export type Wedding = z.infer<typeof weddingSchema>
 export type TemplateId = z.infer<typeof templateIdSchema>
 export type Plan = z.infer<typeof planSchema>

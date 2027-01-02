@@ -16,6 +16,7 @@ const common = [
   'Thông tin hai gia đình, lễ cưới và tiệc cưới',
   'Bản đồ, thêm lịch cưới và đếm ngược',
   'QR mừng cưới khi có thông tin',
+  'Đường dẫn thiệp riêng, cố định khi chỉnh sửa',
   'Chia sẻ đường dẫn, xem ảnh toàn màn hình',
 ]
 const comparison: { title: string; standard: string; vip: string; pending?: boolean }[] = [
@@ -23,7 +24,7 @@ const comparison: { title: string; standard: string; vip: string; pending?: bool
   { title: 'Nhạc nền', standard: 'Mặc định', vip: 'Tùy chọn' },
   { title: 'Trình chiếu & hiệu ứng nâng cao', standard: '—', vip: 'Có' },
   { title: 'Timeline chuyện tình yêu', standard: '—', vip: 'Có' },
-  { title: 'Tên khách mời riêng trên thiệp', standard: '—', vip: 'Có' },
+  { title: 'Link riêng theo tên từng khách', standard: '—', vip: 'Có' },
   { title: 'Sổ lời chúc', standard: 'Cơ bản', vip: 'Hiệu ứng bay', pending: true },
   { title: 'Xác nhận tham dự', standard: 'Có', vip: 'Có', pending: true },
   { title: 'Xuất danh sách tham dự', standard: '—', vip: 'CSV', pending: true },
@@ -102,7 +103,7 @@ export default function CatalogPage() {
           <div><h2>Đặt thiệp trong 3 bước</h2><ol className="mt-6 grid gap-5">{[
             ['Chọn mẫu và gói thiệp','Tìm mẫu thiệp yêu thích và chọn Standard hoặc VIP.'],
             ['Gửi thông tin và ảnh cưới','Chuẩn bị tên hai bạn, ngày giờ, địa điểm, ảnh cưới và thông tin mừng cưới nếu có.'],
-            ['Nhận và chia sẻ thiệp','Kiểm tra nội dung trước khi gửi đường dẫn đến khách mời.'],
+            ['Nhận và chia sẻ thiệp','Duyệt nội dung, nhận link thiệp chính thức và link dành riêng cho từng khách nếu chọn VIP.'],
           ].map(([title,description],i)=><li key={title} className="flex items-start gap-4 border-b border-vowly-line pb-4"><span className="font-vowly-serif text-[1.7rem] leading-none text-vowly-accent">{i+1}.</span><div><h3 className="font-sans text-[1rem] font-medium">{title}</h3><p className="mt-1 text-sm leading-relaxed text-vowly-muted">{description}</p></div></li>)}</ol>
           {contactUrl ? <a className="button primary mt-6" href={contactUrl}>Liên hệ đặt thiệp <ArrowUpRight size={17}/></a> : <><p className="mt-5 text-sm text-vowly-muted">Kênh liên hệ đặt thiệp đang được chuẩn bị.</p><a className="button primary mt-4" href="#templates" onClick={event=>scrollToSection(event,'templates')}>Chọn mẫu thiệp <ArrowRight size={16}/></a></>}
           </div>

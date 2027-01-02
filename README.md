@@ -29,14 +29,16 @@ Standard **49.000đ**: 20 ảnh, nhạc mặc định, thông tin gia đình và
 
 VIP **99.000đ**: toàn bộ Standard, 50 ảnh, nhạc tùy chọn, slideshow, timeline, lời chúc bay, tên khách mời riêng và xuất CSV xác nhận tham dự.
 
-RSVP/lời chúc có thể tương tác trong phiên xem mẫu; **chưa có Worker/D1** để lưu khách thật; xuất CSV thật chưa có xác thực chủ thiệp. QR/số tài khoản chỉ hiển thị nếu có thông tin được xác minh và cấu hình. Bảng giá công khai ghi rõ phần chưa đồng bộ. Không có thanh toán, đăng ký, đăng nhập hay trình thiết kế kéo thả. Hai ảnh minh họa cùng cặp đôi được tạo bằng AI; nhạc nền là bản nguyên gốc dùng cho dự án. Không sử dụng dữ liệu riêng của khách trong repository công khai.
+RSVP/lời chúc có thể tương tác trong phiên xem mẫu; **chưa có Worker/D1** để lưu khách thật; xuất CSV thật chưa có xác thực chủ thiệp. QR/số tài khoản chỉ hiển thị nếu có thông tin được xác minh và cấu hình. Bảng giá công khai ghi rõ phần chưa đồng bộ. Link thiệp thật và mã riêng VIP được chuẩn bị bằng script, chưa có danh sách khách quản lý online. Không có thanh toán, đăng ký, đăng nhập hay trình thiết kế kéo thả. Hai ảnh minh họa cùng cặp đôi được tạo bằng AI; nhạc nền là bản nguyên gốc dùng cho dự án. Không sử dụng dữ liệu riêng của khách trong repository công khai.
 
 ## Đường dẫn
 
 - `/` — trang giới thiệu và chọn gói/mẫu.
 - `/mau-thiep/minimalist?plan=standard` — ví dụ Standard; thay ID và plan để xem mọi tổ hợp.
 - `/mau-thiep/blue?plan=vip&guest=Bạn%20An` — tên khách mời VIP.
-- `/w/<slug>` — thiệp đã xuất bản; thêm `/gallery`, `/wishes`, `/rsvp` để truy cập từng mục.
+- `/w/<slug>` — thiệp thật đã xuất bản; không bao giờ fallback sang dữ liệu demo. Thêm `/gallery`, `/wishes`, `/rsvp` để truy cập từng mục.
+- `/w/<slug>?g=<code>` — link VIP không liệt kê theo mã khách; URL không chứa tên khách. Demo vẫn dùng query `guest`.
+- GitHub Pages: `https://duy1606.github.io/Vowly/#/w/duy-linh` (slug minh họa; chỉ hoạt động sau khi xuất bản dữ liệu tương ứng).
 - `/demo/<templateId>` — hỗ trợ các đường dẫn cũ.
 - GitHub Pages thêm `#/...` sau base path `/Vowly/`.
 
@@ -47,7 +49,7 @@ Sao chép `.env.example` thành `.env.local`.
 - `VITE_WEDDING_ASSETS_BASE_URL`: domain công khai của R2, không chứa bí mật.
 - `VITE_WEDDING_API_BASE_URL`: URL HTTPS của Worker, hoặc `/api` cùng origin. Để trống cho đến khi triển khai API.
 
-Mẫu JSON: `public/demos/weddings/minh-linh.json`; hợp đồng: `src/shared/types/wedding.ts`. Khi bán thật, mỗi thiệp dùng `weddings/<slug>/config.json` dưới domain tài nguyên, ảnh/audio có thể dùng URL HTTPS tuyệt đối hoặc tương đối theo JSON. Đặt `status: "published"` sau khi khách duyệt. Dùng ngày ISO 8601 có múi giờ `+07:00`; chỉ định `events.endDate` nếu biết giờ kết thúc (mặc định file ICS dành 2 giờ cho sự kiện chưa có giờ kết thúc).
+Mẫu JSON: `public/demos/weddings/minh-linh.json`; hợp đồng: `src/shared/types/wedding.ts`. Quy trình tạo thư mục upload R2, link bàn giao chung, link từng khách và manifest: [docs/PUBLISHING.md](docs/PUBLISHING.md). Chạy `npm run prepare:wedding` theo hướng dẫn; script không tự upload. Khi bán thật, mỗi thiệp dùng `weddings/<slug>/config.json` dưới domain tài nguyên, ảnh/audio có thể dùng URL HTTPS tuyệt đối hoặc tương đối theo JSON. Đặt `status: "published"` sau khi khách duyệt. Dùng ngày ISO 8601 có múi giờ `+07:00`; chỉ định `events.endDate` nếu biết giờ kết thúc (mặc định file ICS dành 2 giờ cho sự kiện chưa có giờ kết thúc).
 
 Các trường bổ sung:
 - `coverPosition`, `bride.imagePosition`, `groom.imagePosition`, `gallery[].position`: tâm ảnh theo tỷ lệ phần trăm, ví dụ `{"x":50,"y":35}`. `gallery[].thumbnail` giúp tải ảnh nhẹ hơn.
@@ -70,7 +72,7 @@ VOWLY_PUBLIC_SITE_URL=https://duy1606.github.io/Vowly/ node scripts/generate-sha
 npm run preview -- --base /Vowly/
 ```
 
-HashRouter hỗ trợ deep link nhưng mạng xã hội chỉ nhận metadata chung của trang HTML gốc. Không dùng GitHub Pages để lưu dữ liệu khách.
+HashRouter hỗ trợ deep link nhưng mạng xã hội chỉ nhận metadata chung của trang HTML gốc. Không dùng GitHub Pages để lưu dữ liệu khách. Cấu hình repository variables `VITE_WEDDING_ASSETS_BASE_URL` và `VITE_WEDDING_API_BASE_URL` rồi redeploy để đọc dữ liệu R2 và kết nối API khi có.
 
 ## Cloudflare Pages / R2 / Workers / D1
 
