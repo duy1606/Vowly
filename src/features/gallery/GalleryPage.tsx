@@ -57,7 +57,7 @@ function AlbumTile({
   return (
     <motion.button
       type="button"
-      className={'group mb-[clamp(.55rem,1.8vw,1.1rem)] block w-full break-inside-avoid cursor-zoom-in text-left ' + tileStyle}
+      className={'album-tile group block min-w-0 w-full cursor-zoom-in text-left ' + tileStyle}
       initial={reduced ? false : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
@@ -65,7 +65,7 @@ function AlbumTile({
       aria-label={'Xem ảnh ' + (index + 1)}
       onClick={onSelect}
     >
-      <div className={'relative isolate w-full overflow-hidden bg-vowly-accent/10 ' + ratio + ' ' + frameStyle}>
+      <div className={'album-frame relative isolate w-full overflow-hidden bg-vowly-accent/10 ' + ratio + ' ' + frameStyle}>
         {vip && !reduced && index < 6
           ? <ParallaxPhoto image={image}/>
           : <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>}
@@ -169,7 +169,7 @@ function GalleryViewer({
         }
       }}
     >
-      <header className="relative z-[5] flex items-center justify-between gap-3 border-b border-white/10 px-[clamp(.75rem,3vw,2rem)] py-[.85rem] max-[680px]:py-[.6rem]">
+      <header className="relative z-[5] flex items-center justify-between gap-3 border-b border-white/10 px-[clamp(.75rem,3vw,2rem)] pt-[max(.65rem,env(safe-area-inset-top))] pb-[.6rem]">
         <button
           className={VIEWER_BUTTON + ' px-[.8rem] text-[.8rem]'}
           type="button"
@@ -245,30 +245,32 @@ function GalleryViewer({
   )
 }
 
-export default function GalleryPage({ wedding }: { wedding: Wedding }) {
+export default function GalleryPage({ wedding, embedded = false }: { wedding: Wedding; embedded?: boolean }) {
   const vip = PLAN_FEATURES[wedding.plan].slideshow
   const images = wedding.gallery.slice(0, PLAN_FEATURES[wedding.plan].maxPhotos)
   const [viewer, setViewer] = useState<{ index: number; mode: ViewerMode } | null>(null)
   const reduced = useReducedMotion()
+  const [showAll, setShowAll] = useState(false)
+  const visibleImages = embedded && !showAll ? images.slice(0, 5) : images
+  const Container = embedded ? 'div' : 'main'
   return (
-    <main className="wedding-content min-h-[70vh] max-w-[1080px]">
-      <motion.header className="section-heading pb-[clamp(1.5rem,4vw,2.8rem)]"
+    <Container className={embedded ? 'album-embedded' : 'wedding-content album-page min-h-[70vh]'}>
+      <motion.div className={embedded ? "album-controls" : "section-heading pb-[clamp(1.5rem,4vw,2.8rem)]"}
         initial={reduced ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.55 }}
       >
-        <Images size={24}/>
-        <h1>Album ảnh cưới</h1>
-        <p>Những khoảnh khắc chúng mình luôn muốn giữ lại.</p>
+        {!embedded && <><Images size={24}/><h1>Album ảnh cưới</h1><p>Những khoảnh khắc chúng mình luôn muốn giữ lại.</p></>}
         {vip && images.length > 0 && <button className="button primary mt-[.45rem]" type="button" onClick={() => setViewer({ index: 0, mode: 'film' })}>
           <Play size={17} fill="currentColor"/> Xem trình chiếu
         </button>}
-      </motion.header>
+      </motion.div>
       {images.length > 0
-        ? <div className={'columns-2 gap-[clamp(.55rem,1.8vw,1.1rem)] ' + (wedding.templateId === 'blue' || wedding.templateId === 'minimalist' ? 'min-[681px]:columns-2' : 'min-[681px]:columns-3')}>
-            {images.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} templateId={wedding.templateId} onSelect={() => setViewer({ index, mode: 'lightbox' })}/>)}
+        ? <div className="album-grid">
+            {visibleImages.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} templateId={wedding.templateId} onSelect={() => setViewer({ index, mode: 'lightbox' })}/>)}
           </div>
         : <p className="text-center text-vowly-muted">Chưa có ảnh.</p>}
+      {embedded && images.length > 5 && <div className="album-controls"><button className="button outline-button" type="button" onClick={() => setShowAll(value => !value)}>{showAll ? "Thu gọn album" : "Xem tất cả " + images.length + " ảnh"}</button></div>}
       {viewer && <GalleryViewer
         images={images}
         startIndex={viewer.index}
@@ -278,6 +280,6 @@ export default function GalleryPage({ wedding }: { wedding: Wedding }) {
         templateId={wedding.templateId}
         onClose={() => setViewer(null)}
       />}
-    </main>
+    </Container>
   )
 }

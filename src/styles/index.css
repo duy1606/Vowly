@@ -62,7 +62,7 @@
     font-kerning: normal;
   }
   html { @apply scroll-smooth; }
-  body { @apply m-0 min-w-[320px] bg-vowly-paper font-sans text-vowly-text; }
+  body { @apply m-0 min-w-0 bg-vowly-paper font-sans text-vowly-text; }
   button { @apply cursor-pointer; }
   button:disabled { @apply cursor-not-allowed; }
   button, a { -webkit-tap-highlight-color: transparent; }

@@ -50,7 +50,7 @@ export default function WeddingRoute({ demo = false }: { demo?: boolean }) {
   const context = { slug: wedding.slug, previewKey: demo ? key : showcase ? "showcase:" + wedding.slug : undefined, guestCode: !demo && guest ? guestCode : undefined, showcase }
   return <>
     <WeddingMetadata wedding={wedding} demo={demo} canonicalUrl={invitationUrl(baseUrl, canonicalSearch)}/>
-    <WeddingLayout key={key} wedding={wedding} baseUrl={baseUrl} search={search} canonicalSearch={canonicalSearch} demo={demo} showcase={showcase} guest={guest}>
+    <WeddingLayout key={key} wedding={wedding} baseUrl={baseUrl} search={search} canonicalSearch={canonicalSearch} demo={demo} showcase={showcase} section={section} guest={guest}>
     <Suspense fallback={<main className="status-page">Đang tải mẫu thiệp…</main>}>
       <Template wedding={wedding} section={section} baseUrl={baseUrl} search={search} context={context} guest={guest}/>
     </Suspense>

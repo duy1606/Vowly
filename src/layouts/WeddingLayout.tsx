@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react'
 import { Music2, VolumeX, ArrowLeft, Share2, Copy } from 'lucide-react'
-import { NavLink, Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { formatDate } from '@/shared/utils/date'
 import { copyText, invitationUrl } from '@/shared/utils/share'
 import { PLAN_FEATURES } from '@/shared/utils/plans'
 import CoverArtwork from '@/templates/CoverArtwork'
-import type { Wedding } from '@/shared/types/wedding'
+import type { Wedding, WeddingSection } from '@/shared/types/wedding'
 
-type Props = { wedding: Wedding; baseUrl: string; search: string; canonicalSearch: string; demo: boolean; showcase?: boolean; guest: string; children: ReactNode }
-const weddingLink = ({ isActive }: { isActive: boolean }) => 'relative inline-flex min-h-10 items-center justify-center px-2 text-sm whitespace-nowrap transition max-[680px]:text-[.78rem] ' + (isActive ? 'font-semibold text-vowly-accent after:absolute after:bottom-0 after:inset-x-2 after:h-px after:bg-vowly-accent' : 'text-vowly-muted')
+type Props = { wedding: Wedding; baseUrl: string; search: string; canonicalSearch: string; demo: boolean; showcase?: boolean; section: WeddingSection; guest: string; children: ReactNode }
 
-export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearch, demo, showcase = false, guest, children }: Props) {
+
+export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearch, demo, showcase = false, section, guest, children }: Props) {
   const audio = useRef<HTMLAudioElement>(null)
   const [opened, setOpened] = useState(false)
   const [opening, setOpening] = useState(false)
@@ -56,16 +56,16 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
     if (value) next.set('guest', value); else next.delete('guest')
     setParams(next, { replace: true })
   }
-  return <div className={'min-h-screen bg-vowly-paper text-vowly-text theme-' + wedding.templateId}>
+  return <div className={'wedding-shell min-h-screen bg-vowly-paper text-vowly-text theme-' + wedding.templateId}>
     {wedding.music && <audio ref={audio} src={wedding.music.src} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setNotice('Không thể tải nhạc nền.') }}/>}
-    {!opened ? <main className="grid min-h-dvh content-center justify-items-center gap-5 bg-[radial-gradient(ellipse_at_center,var(--paper),color-mix(in_srgb,var(--accent),var(--paper)_87%))] px-6 py-8">
-      <motion.div className="w-full max-w-[380px]" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }}>
+    {!opened ? <main className="wedding-envelope">
+      <motion.div className="wedding-envelope-card" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }}>
         <div className="envelope-stage" data-opening={opening}>
           <div className="envelope-flap" aria-hidden="true"/><div className="envelope-pocket" aria-hidden="true"/>
           <div className="envelope-paper"><CoverArtwork template={wedding.templateId} image={wedding.cover} groom={wedding.groom.name} bride={wedding.bride.name} date={formatDate(wedding.weddingDate)} position={wedding.coverPosition}/></div>
         </div>
         <div className="mt-6 grid justify-items-center gap-4 text-center">
-          {guest ? <p className="max-w-full font-vowly-serif text-[1.1rem] break-words">Kính mời {guest}</p> : <p className="max-w-[280px] text-sm leading-relaxed text-vowly-muted">Thân mời bạn đến chung vui trong ngày hạnh phúc của chúng mình.</p>}
+          {guest ? <p className="max-w-full min-w-0 font-vowly-serif text-[1.15rem] wrap-anywhere">Kính mời {guest}</p> : <p className="max-w-[280px] text-sm leading-relaxed text-vowly-muted">Thân mời bạn đến chung vui trong ngày hạnh phúc của chúng mình.</p>}
           <button className="button primary min-w-[158px]" type="button" disabled={opening} onClick={openInvitation}>{opening ? 'Đang mở thiệp…' : 'Mở thiệp'}</button>
         </div>
       </motion.div>
@@ -77,23 +77,15 @@ export default function WeddingLayout({ wedding, baseUrl, search, canonicalSearc
       {showcase && <p className="max-w-[300px] text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly · Không phải lời mời thực tế</p>}
       {demo && <Link className="flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Chọn mẫu khác</Link>}
     </main> : <>
-      <header className="sticky top-0 z-10 border-b border-vowly-line bg-vowly-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1250px] items-center justify-between gap-3 px-4 py-2 max-[680px]:flex-wrap max-[680px]:gap-1">
-          <NavLink className="min-w-0 flex-1 truncate font-vowly-serif text-[1.25rem] max-[680px]:basis-[calc(100%-55px)] max-[680px]:text-[1.1rem]" title={wedding.groom.name+' & '+wedding.bride.name} to={baseUrl + search} end>{wedding.groom.name} <i className="text-vowly-accent">&amp;</i> {wedding.bride.name}</NavLink>
-          <nav className="flex min-w-0 justify-center gap-2 max-[680px]:order-3 max-[680px]:w-full max-[680px]:justify-evenly max-[680px]:gap-0" aria-label="Điều hướng thiệp">
-            <NavLink className={weddingLink} end to={baseUrl + search}>Thiệp</NavLink>
-            <NavLink className={weddingLink} to={baseUrl + '/gallery' + search}>Album</NavLink>
-            {wedding.rsvpEnabled && <NavLink className={weddingLink} to={baseUrl + '/rsvp' + search}>Tham dự</NavLink>}
-            {wedding.wishesEnabled && <NavLink className={weddingLink} to={baseUrl + '/wishes' + search}>Lời chúc</NavLink>}
-          </nav>
-          <button className="grid size-11 shrink-0 place-items-center text-vowly-accent" type="button" onClick={() => void share()} aria-label="Chia sẻ thiệp" title="Chia sẻ đường dẫn chung"><Share2 size={20}/></button>
-        </div>
-      </header>
+      {section !== 'invitation' && <div className="wedding-back"><Link to={baseUrl + search}><ArrowLeft size={17}/> Về thiệp cưới</Link></div>}
       {children}
+      <div className="wedding-share">
+        <button className="button outline-button" type="button" onClick={() => void share()} aria-label="Chia sẻ thiệp chung"><Share2 size={16}/> Chia sẻ thiệp</button>
+      </div>
       {showcase && <p className="border-t border-vowly-line px-4 py-5 text-center text-xs leading-relaxed text-vowly-muted">Thiệp minh họa của Vowly. Xác nhận tham dự và lời chúc chỉ được lưu trong phiên xem này.</p>}
       {demo && <div className="border-t border-vowly-line px-4 py-5 text-center"><Link className="inline-flex items-center gap-2 text-sm text-vowly-muted" to="/"><ArrowLeft size={16}/> Khám phá mẫu thiệp khác</Link></div>}
     </>}
-    {wedding.music && <button type="button" className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 grid size-12 place-items-center rounded-full bg-vowly-accent text-vowly-on-accent shadow-[0_6px_20px_#0003]" aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'} aria-pressed={playing} title={wedding.music.title} onClick={() => void toggleMusic()}>{playing ? <Music2 size={20}/> : <VolumeX size={20}/>}</button>}
-    {notice && <div className="fixed right-4 bottom-[4.7rem] z-20 flex max-w-[min(270px,calc(100vw-2rem))] items-start gap-3 rounded-lg border border-vowly-line bg-vowly-paper p-3 text-xs shadow-sm" role="status"><span>{notice}</span><button type="button" className="shrink-0 underline" onClick={() => setNotice('')}>Đóng</button></div>}
+    {wedding.music && <button type="button" className="wedding-music" aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'} aria-pressed={playing} title={wedding.music.title} onClick={() => void toggleMusic()}>{playing ? <Music2 size={20}/> : <VolumeX size={20}/>}</button>}
+    {notice && <div className="wedding-notice" role="status"><span>{notice}</span><button type="button" className="shrink-0 underline" onClick={() => setNotice('')}>Đóng</button></div>}
   </div>
 }
