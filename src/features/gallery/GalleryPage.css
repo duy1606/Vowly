@@ -1,36 +1,60 @@
-/* A full-bleed editorial photo story; widths never exceed the viewport. */
+/* A full-bleed horizontal photo strip. Native scroll snapping keeps swipes responsive. */
 .album-page { max-width: none; padding-inline: 0; }
 .album-page .section-heading { padding-inline: 20px; }
-.album-embedded, .album-page { min-width: 0; width: 100%; }
-.album-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 4px; min-width: 0; width: 100%; }
-.album-item { position: relative; min-width: 0; width: 100%; height: clamp(190px,58vw,370px); overflow: hidden; isolation: isolate; grid-column: span 5; }
-.album-item:nth-child(5n+2), .album-item:nth-child(5n+5) { grid-column: span 7; }
-.album-item.album-item--feature { grid-column: 1/-1; height: clamp(310px,101vw,570px); }
-.album-item:last-child:nth-child(5n+2), .album-item:last-child:nth-child(5n+4) { grid-column: 1/-1; height: clamp(245px,67vw,420px); }
+.album-embedded, .album-page, .album-carousel { min-width: 0; width: 100%; }
+.album-carousel { container-type: inline-size; }
+.album-track {
+  --album-slide: min(82vw, 490px);
+  --album-slide: min(82cqw, 490px);
+  --album-gap: 7px;
+  display: flex;
+  align-items: center;
+  gap: var(--album-gap);
+  width: 100%;
+  min-width: 0;
+  padding-inline: max(0px, calc((100% - var(--album-slide)) / 2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.album-track::-webkit-scrollbar { display: none; }
+.album-track:focus-visible { outline-offset: -3px; }
+.album-track--single { --album-slide: min(100vw, 720px); --album-slide: min(100cqw, 720px); }
+.album-item {
+  position: relative;
+  flex: 0 0 var(--album-slide);
+  min-width: 0;
+  height: clamp(265px, 100vw, 540px);
+  overflow: hidden;
+  isolation: isolate;
+  scroll-snap-align: center;
+}
 .album-tile { display: block; width: 100%; height: 100%; min-width: 0; border: 0; padding: 0; background: color-mix(in srgb,var(--accent) 12%,var(--paper)); cursor: zoom-in; }
 .album-tile:focus-visible { outline-offset: -4px; }
 .album-frame { position: relative; width: 100%; height: 100%; isolation: isolate; overflow: hidden; }
+.album-frame img { user-select: none; -webkit-user-drag: none; }
 .album-expand { position: absolute; right: 10px; top: 10px; display: grid; place-content: center; width: 32px; height: 32px; background: #17131166; border: 1px solid #ffffff50; border-radius: 50%; color: white; opacity: .9; }
-.album-film-overlay { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: center; padding: 40px 20px 20px; pointer-events: none; background: linear-gradient(transparent,#0e120d9c); }
-.album-film-launch { pointer-events: auto; display: inline-flex; align-items: center; gap: .7rem; min-height: 48px; padding: 5px 15px 5px 6px; border: 1px solid #ffffff9c; background: #23292366; color: #fff; border-radius: 100px; font-size: .86rem; font-weight: 600; box-shadow: 0 3px 14px #0003; }
-.album-film-play { display: grid; place-items: center; width: 36px; height: 36px; padding-left: 2px; border-radius: 50%; background: #fff; color: #384037; }
-.album-controls { display: flex; justify-content: center; padding: 1.3rem 20px 0; }
+.album-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; padding: 13px 12px 0; color: var(--accent); }
+.album-navigation { display: flex; align-items: center; gap: 7px; }
+.album-arrow { display: grid; place-content: center; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent); border-radius: 50%; color: var(--accent); background: transparent; cursor: pointer; }
+.album-arrow:disabled { opacity: .28; cursor: default; }
+.album-count { font-size: .83rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 48px; }
+.album-total { opacity: .65; }
+.album-film-launch { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 5px 12px 5px 5px; border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); color: var(--accent); border-radius: 100px; font-size: .82rem; font-weight: 600; white-space: nowrap; background: transparent; }
+.album-film-play { display: grid; place-items: center; width: 32px; height: 32px; padding-left: 2px; border-radius: 50%; background: var(--accent); color: var(--paper); }
 .album-progress { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 2px; background: #ffffff22; pointer-events: none; }
 .album-progress span { display: block; height: 100%; background: #e9d1a6; transform-origin: left; animation: album-progress linear both; }
 .album-film-backdrop { position: absolute; inset: -18px; background-size: cover; background-position: center; filter: blur(14px) brightness(.37) saturate(.8); }
 .album-viewer--romantic .album-progress span { background: #f3bfc9; }
 .album-viewer--blue .album-progress span { background: #adc6e3; }
 @media (min-width: 768px) {
-  .album-grid { gap: 6px; }
-  .album-item { height: clamp(220px,26vw,390px); }
-  .album-item.album-item--feature { grid-column: span 7; grid-row: span 2; height: auto; min-height: clamp(440px,52vw,780px); }
-  .album-item:nth-child(5n+2), .album-item:nth-child(5n+3), .album-item:nth-child(5n+4) { grid-column: span 5; }
-  .album-item:nth-child(5n+5) { grid-column: span 7; }
-  .album-item:last-child:nth-child(5n+4) { grid-column: 1/-1; height: clamp(220px,30vw,390px); }
-  .album-item.album-item--feature:last-child { grid-column: 1/-1; grid-row: span 1; min-height: 0; height: clamp(330px,52vw,660px); }
-  .album-item.album-item--feature:has(+ .album-item:last-child) { grid-row: span 1; min-height: 0; height: clamp(300px,40vw,540px); }
-  .album-item:last-child:nth-child(5n+2) { grid-column: span 5; height: clamp(300px,40vw,540px); }
-  .album-film-overlay { padding-bottom: 30px; }
+  .album-track { --album-slide: min(48vw, 570px); --album-slide: min(48cqw, 570px); --album-gap: 10px; }
+  .album-track--single { --album-slide: min(100vw, 720px); --album-slide: min(100cqw, 720px); }
+  .album-item { height: clamp(360px, 48vw, 640px); }
+  .album-controls { padding-top: 20px; }
 }
 @keyframes album-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes album-ken-burns { from { transform: scale(1); } to { transform: scale(1.055); } }

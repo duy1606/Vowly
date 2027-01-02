@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import {
   ArrowLeft, ChevronLeft, ChevronRight, Images, Maximize2,
   Pause, Play, Sparkles, X,
 } from 'lucide-react'
 import {
-  AnimatePresence, motion, useReducedMotion, useScroll, useTransform,
+  AnimatePresence, motion, useReducedMotion,
 } from 'motion/react'
 import { Photo } from '@/shared/components/Photo'
 import { PLAN_FEATURES } from '@/shared/utils/plans'
@@ -23,58 +23,19 @@ const PETALS = Array.from({ length: 14 }, (_, index) => ({
   size: 7 + (index % 4) * 2,
 }))
 
-function ParallaxPhoto({ image }: { image: GalleryImage }) {
-  const frame = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: frame,
-    offset: ['start end', 'end start'],
-  })
-  const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%'])
-  return (
-    <div className="absolute inset-0" ref={frame}>
-      <motion.div className="absolute -inset-y-[6%] inset-x-0" style={{ y }}>
-        <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>
-      </motion.div>
-    </div>
-  )
-}
-
-function AlbumTile({
-  image, index, vip, onSelect, onFilm,
-}: {
+function AlbumTile({ image, index, onSelect }: {
   image: GalleryImage
   index: number
-  vip: boolean
   onSelect: () => void
-  onFilm?: () => void
 }) {
-  const reduced = useReducedMotion()
-  const feature = index % 5 === 0
   return (
-    <div className={'album-item' + (feature ? ' album-item--feature' : '')}>
-      <motion.button
-        type="button"
-        className="album-tile group"
-        initial={reduced ? false : { opacity: .55, x: feature ? 0 : index % 2 ? -16 : 16, y: feature ? 14 : 6, scale: 1.025 }}
-        whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: .18 }}
-        transition={{ duration: reduced ? 0 : .7, delay: reduced ? 0 : index % 3 * .07, ease: [.22,1,.36,1] }}
-        aria-label={'Xem ảnh ' + (index + 1)}
-        onClick={onSelect}
-      >
+    <div className="album-item">
+      <button type="button" className="album-tile group" aria-label={'Xem ảnh ' + (index + 1)} onClick={onSelect}>
         <div className="album-frame">
-          {vip && !reduced && index < 6
-            ? <ParallaxPhoto image={image}/>
-            : <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>}
+          <Photo src={image.thumbnail || image.src} alt={image.alt} className={TILE_PHOTO} position={image.position}/>
           <span className="album-expand" aria-hidden="true"><Maximize2 size={17}/></span>
         </div>
-      </motion.button>
-      {onFilm && <div className="album-film-overlay">
-        <button className="album-film-launch" type="button" onClick={onFilm}>
-          <span className="album-film-play"><Play size={18} fill="currentColor"/></span>
-          <span>Xem trình chiếu</span>
-        </button>
-      </div>}
+      </button>
     </div>
   )
 }
@@ -264,8 +225,27 @@ export default function GalleryPage({ wedding, embedded = false }: { wedding: We
   const images = wedding.gallery.slice(0, PLAN_FEATURES[wedding.plan].maxPhotos)
   const [viewer, setViewer] = useState<{ index: number; mode: ViewerMode } | null>(null)
   const reduced = useReducedMotion()
-  const [showAll, setShowAll] = useState(false)
-  const visibleImages = embedded && !showAll ? images.slice(0, 5) : images
+  const track = useRef<HTMLDivElement>(null)
+  const trackId = useId()
+  const [position, setPosition] = useState(0)
+  const current = Math.min(position, Math.max(0, images.length - 1))
+  function goTo(index: number) {
+    const rail = track.current
+    const item = rail?.children[Math.max(0, Math.min(index, images.length - 1))]
+    if (!rail || !item) return
+    const offset = item.getBoundingClientRect().left - rail.getBoundingClientRect().left
+      + (item.clientWidth - rail.clientWidth) / 2
+    rail.scrollTo({ left: rail.scrollLeft + offset, behavior: reduced ? 'instant' : 'smooth' })
+  }
+  function trackPosition() {
+    const rail = track.current
+    if (!rail || !rail.children.length) return
+    const center = rail.getBoundingClientRect().left + rail.clientWidth / 2
+    const first = rail.children[0].getBoundingClientRect()
+    const second = rail.children[1]?.getBoundingClientRect()
+    const step = second ? second.left - first.left : 0
+    setPosition(step > 0 ? Math.max(0, Math.min(images.length - 1, Math.round((center - first.left - first.width / 2) / step))) : 0)
+  }
   const Container = embedded ? 'div' : 'main'
   return (
     <Container className={embedded ? 'album-embedded' : 'wedding-content album-page min-h-[70vh]'}>
@@ -277,11 +257,28 @@ export default function GalleryPage({ wedding, embedded = false }: { wedding: We
         <Images size={24}/><h1>Album ảnh cưới</h1>
       </motion.div>}
       {images.length > 0
-        ? <div className="album-grid">
-            {visibleImages.map((image, index) => <AlbumTile key={index} image={image} index={index} vip={vip} onSelect={() => setViewer({ index, mode: 'lightbox' })} onFilm={vip && index === 0 ? () => setViewer({ index: 0, mode: 'film' }) : undefined}/>)}
-          </div>
+        ? <motion.div className="album-carousel" initial={reduced ? false : { opacity: .65, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : .65 }}>
+            <div ref={track} id={trackId} className={'album-track' + (images.length === 1 ? ' album-track--single' : '')} role="region" aria-roledescription="carousel" aria-label="Album ảnh cưới" tabIndex={0} onScroll={trackPosition}
+              onKeyDown={event => {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End') {
+                  event.preventDefault()
+                  goTo(event.key === 'Home' ? 0 : event.key === 'End' ? images.length - 1 : current + (event.key === 'ArrowLeft' ? -1 : 1))
+                }
+              }}>
+              {images.map((image, index) => <AlbumTile key={index} image={image} index={index} onSelect={() => setViewer({ index, mode: 'lightbox' })}/>)}
+            </div>
+            <div className="album-controls">
+              <div className="album-navigation">
+                {images.length > 1 && <button className="album-arrow" type="button" aria-label="Ảnh trước trong album" aria-controls={trackId} disabled={current === 0} onClick={() => goTo(current - 1)}><ChevronLeft size={22}/></button>}
+                <span className="album-count" aria-live="polite"><span>{String(current + 1).padStart(2, '0')}</span><span aria-hidden="true"> / </span><span className="album-total">{String(images.length).padStart(2, '0')}</span></span>
+                {images.length > 1 && <button className="album-arrow" type="button" aria-label="Ảnh tiếp theo trong album" aria-controls={trackId} disabled={current === images.length - 1} onClick={() => goTo(current + 1)}><ChevronRight size={22}/></button>}
+              </div>
+              {vip && <button className="album-film-launch" type="button" onClick={() => setViewer({ index: current, mode: 'film' })}>
+                <span className="album-film-play"><Play size={15} fill="currentColor"/></span><span>Xem trình chiếu</span>
+              </button>}
+            </div>
+          </motion.div>
         : <p className="text-center text-vowly-muted">Chưa có ảnh.</p>}
-      {embedded && images.length > 5 && <div className="album-controls"><button className="button outline-button" type="button" onClick={() => setShowAll(value => !value)}>{showAll ? "Thu gọn album" : "Xem tất cả " + images.length + " ảnh"}</button></div>}
       {viewer && <GalleryViewer
         images={images}
         startIndex={viewer.index}
